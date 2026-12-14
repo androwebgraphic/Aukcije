@@ -37,6 +37,7 @@ import { motion } from "framer-motion";
 import IkonaKategorije from "../../components/UI/IkonaKategorije";
 
 import Odbrojavanje from "../../components/Odbrojavanje";
+import PredmetKartica from "../../components/predmeti/PredmetKartica";
 import useAuth from "../../hooks/useAuth";
 import { smijeMijenjatiPredmet } from "../../utils/ovlasti";
 import useModal from "../../hooks/useModal";
@@ -604,248 +605,27 @@ export default function PredmetiList() {
 						predmetiNaStranici.map((c) => {
 							const pId = c.id || c.sifra;
 							const jeOmiljen = omiljeniIds.includes(String(pId));
-
-							const listaOznaka = Array.isArray(c.oznake) ? c.oznake : [];
-							const brojVidljivihOznaka = c.stanje ? 2 : 3;
-
-							let siroveSlike =
-								c.slike || c.slikaUrls || (c.slika ? [c.slika] : []);
-							if (!Array.isArray(siroveSlike)) {
-								siroveSlike =
-									typeof siroveSlike === "string" ? [siroveSlike] : [];
-							}
-							const listaSlika = siroveSlike;
-
 							const jeZavrseno = jeAukcijaZavrsena(c.zavrsava, sada);
 
-							// Provjera ponuda
-							const imaPonuda = Array.isArray(c.ponude) && c.ponude.length > 0;
-							const zadnjaPonuda = imaPonuda
-								? c.ponude[c.ponude.length - 1].cijena
-								: null;
-
 							return (
-								<Col key={c.id || c.sifra}>
-									<Card className="h-100 shadow-sm border-0 overflow-hidden position-relative">
-										<button
-											type="button"
-											className="btn rounded-circle d-flex align-items-center justify-content-center p-0 shadow-sm border-0"
-											style={{
-												position: "absolute",
-												top: ".5rem",
-												right: ".5rem",
-												zIndex: 10,
-												width: "2.25rem",
-												height: "2.25rem",
-												backgroundColor: "rgba(255, 255, 255, 0.9)",
-											}}
-											onClick={(e) => {
-												e.stopPropagation();
-												toggleOmiljeni(pId);
-											}}
-											aria-pressed={jeOmiljen}
-											aria-label={
-												jeOmiljen
-													? `Ukloni ${c.naziv} iz omiljenih`
-													: `Dodaj ${c.naziv} u omiljene`
-											}
-											title={
-												jeOmiljen ? "Ukloni iz omiljenih" : "Dodaj u omiljene"
-											}>
-											{jeOmiljen ? (
-												<FaHeart color="#dc3545" aria-hidden="true" />
-											) : (
-												<FaRegHeart color="#6c757d" aria-hidden="true" />
-											)}
-										</button>
-
-										{listaSlika.length > 1 ? (
-											<Carousel
-												data-bs-theme="dark"
-												interval={null}
-												className="bg-light"
-												aria-label={`Galerija slika predmeta ${c.naziv}`}>
-												{listaSlika.map((slikaItem, idx) => (
-													<Carousel.Item key={idx}>
-														<img
-															className="d-block w-100"
-															src={dohvatiIzvorSlike(slikaItem)}
-															alt={`${c.naziv} – slika ${idx + 1}`}
-															loading={idx === 0 ? "eager" : "lazy"}
-															decoding="async"
-															style={{ height: "140px", objectFit: "cover" }}
-														/>
-													</Carousel.Item>
-												))}
-											</Carousel>
-										) : listaSlika.length === 1 ? (
-											<div
-												style={{
-													width: "100%",
-													height: "140px",
-													backgroundColor: "#f8f9fa",
-												}}>
-												<Card.Img
-													variant="top"
-													src={dohvatiIzvorSlike(listaSlika[0])}
-													alt={c.naziv}
-													style={{
-														width: "100%",
-														height: "140px",
-														objectFit: "cover",
-													}}
-												/>
-											</div>
-										) : (
-											<div
-												className="text-muted d-flex align-items-center justify-content-center bg-light"
-												style={{ height: "140px" }}>
-												<small>Nema slike</small>
-											</div>
+								<Col key={pId}>
+									<PredmetKartica
+										predmet={c}
+										kategorijaNaziv={prikaziNazivKategorije(c.kategorija)}
+										kategorijaIkona={dohvatiIkonaKategorije(c.kategorija)}
+										oznake={(Array.isArray(c.oznake) ? c.oznake : []).map(
+											prikaziNazivOznake,
 										)}
-
-										<Card.Body
-											className="d-flex flex-column"
-											style={{ padding: "0.7rem 0.8rem" }}>
-											{/* Naslov + kategorija/godina u jednom redu */}
-											<div className="d-flex align-items-center gap-2 mb-1">
-												<div
-													className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-													style={{
-														width: "1.9rem",
-														height: "1.9rem",
-														backgroundColor: "#e7f1ff",
-													}}>
-													<IkonaKategorije
-														nazivIkona={dohvatiIkonaKategorije(c.kategorija)}
-														nazivKategorije={prikaziNazivKategorije(c.kategorija)}
-													/>
-												</div>
-												<div className="flex-grow-1" style={{ minWidth: 0 }}>
-													<Card.Title
-														className="mb-0 fs-6 text-break"
-														style={{ color: "#1a3580" }}>
-														{c.naziv}
-													</Card.Title>
-													{c.godinaNastanka && (
-														<small className="text-muted d-block text-truncate">
-															Godina: {c.godinaNastanka}.
-														</small>
-													)}
-												</div>
-											</div>
-
-											{/* Opis – skraćen, klik na "…" prikazuje cijeli tekst */}
-											<OpisPredmeta tekst={c.opis} />
-
-											{/* Cijene u jednom redu */}
-											<div className="d-flex flex-wrap justify-content-between align-items-center gap-1 border-top pt-2 mb-1 small">
-												<span className="text-muted">
-													Početna:{" "}
-													<strong className="text-dark">
-														{c.pocetnaCijena} €
-													</strong>
-												</span>
-												{imaPonuda && (
-													<Badge bg="success" className="fw-normal">
-														Zadnja: {zadnjaPonuda} €
-													</Badge>
-												)}
-											</div>
-
-											{/* Stanje + oznake (najviše 3, ostalo brojač) */}
-											{(c.stanje || listaOznaka.length > 0) && (
-												<div className="d-flex flex-wrap align-items-center gap-1 mb-1">
-													{c.stanje && (
-														<Badge bg="secondary" className="fw-normal">
-															{c.stanje}
-														</Badge>
-													)}
-													{Array.isArray(listaOznaka) &&
-														listaOznaka
-															.slice(0, brojVidljivihOznaka)
-															.map((oznakaItem, i) => (
-																<Badge
-																	key={i}
-																	bg="info"
-																	text="dark"
-																	className="fw-normal text-truncate"
-																	style={{ maxWidth: "7rem" }}>
-																	{prikaziNazivOznake(oznakaItem)}
-																</Badge>
-															))}
-													{Array.isArray(listaOznaka) &&
-														listaOznaka.length > brojVidljivihOznaka && (
-															<Badge
-																bg="light"
-																text="dark"
-																className="fw-normal border">
-																+{listaOznaka.length - brojVidljivihOznaka}
-															</Badge>
-														)}
-												</div>
-											)}
-
-											{/* Kategorija – odmah ispod badgeva, bez velikog razmaka */}
-											<div
-												className="small text-muted text-truncate"
-												title={prikaziNazivKategorije(c.kategorija)}>
-												Kategorija: {prikaziNazivKategorije(c.kategorija)}
-											</div>
-
-											{/* Završava + odbrojavanje */}
-											<div>
-												<div className="small text-muted d-flex flex-wrap justify-content-between align-items-center gap-1">
-													<span
-														className="text-nowrap"
-														title={formatirajDatum(c.zavrsava)}>
-														{jeZavrseno ? "Završila" : "Završava"}:{" "}
-														{formatirajDatum(c.zavrsava)}
-													</span>
-													<span
-														className={`ms-auto fw-semibold text-nowrap ${jeZavrseno ? "text-danger" : "text-dark"}`}>
-														<Odbrojavanje zavrsava={c.zavrsava} />
-													</span>
-												</div>
-											</div>
-
-											{/* Ponuda + akcije u istom redu */}
-											<div className="d-flex gap-2 mt-auto pt-2 border-top">
-												<Button
-													variant="primary"
-													size="sm"
-													className="flex-grow-1"
-													disabled={jeZavrseno}
-													onClick={() => otvoriModalZaPonudu(c)}>
-													Tvoja ponuda
-												</Button>
-												{smijeMijenjatiPredmet(c, authUser) && (
-													<>
-														<Button
-															variant="outline-warning"
-															size="sm"
-															onClick={() =>
-																navigate(
-																	`/predmeti/promijeni/${c.id || c.sifra}`,
-																)
-															}
-															title="Promjena predmeta"
-															aria-label={`Promjena predmeta: ${c.naziv}`}>
-															<FaEdit aria-hidden="true" />
-														</Button>
-														<Button
-															variant="outline-danger"
-															size="sm"
-															onClick={() => obrisi(c)}
-															title="Brisanje predmeta"
-															aria-label={`Brisanje predmeta: ${c.naziv}`}>
-															<FaTrash aria-hidden="true" />
-														</Button>
-													</>
-												)}
-											</div>
-										</Card.Body>
-									</Card>
+										jeOmiljen={jeOmiljen}
+										onToggleOmiljeni={() => toggleOmiljeni(pId)}
+										jeZavrseno={jeZavrseno}
+										onBid={() => otvoriModalZaPonudu(c)}
+										mozeUredivati={smijeMijenjatiPredmet(c, authUser)}
+										onEdit={() =>
+											navigate(`/predmeti/promijeni/${c.id || c.sifra}`)
+										}
+										onDelete={() => obrisi(c)}
+									/>
 								</Col>
 							);
 						})

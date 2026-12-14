@@ -20,6 +20,9 @@ import Odbrojavanje from "../../components/Odbrojavanje";
 import useLoading from "../../hooks/useLoading";
 import useAuth from "../../hooks/useAuth";
 import { RouteNames } from "../../constants";
+import useModal from "../../hooks/useModal";
+import { smijeMijenjatiPredmet } from "../../utils/ovlasti";
+import PredmetKartica from "../../components/predmeti/PredmetKartica";
 
 function ExpandableText({ text, maxLength = 100 }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -44,6 +47,17 @@ function formatirajDatum(datumVrijednost) {
   return isNaN(datum.getTime())
     ? "-"
     : datum.toLocaleString("hr-HR", { dateStyle: "short", timeStyle: "short" });
+}
+
+function deklinirajPonude(broj) {
+  const n = Number(broj) || 0;
+  const mod100 = n % 100;
+  const mod10 = n % 10;
+  if (mod10 === 1 && mod100 !== 11) return `${n} ponuda`;
+  if ([2, 3, 4].includes(mod10) && ![12, 13, 14].includes(mod100)) {
+    return `${n} ponude`;
+  }
+  return `${n} ponuda`;
 }
 
 function jeAukcijaZavrsena(datumZavrsetka) {
@@ -76,6 +90,7 @@ export default function PredmetOmiljeni() {
   const [iznosPonude, setIznosPonude] = useState(0);
 
   const { showLoading, hideLoading } = useLoading();
+  const { showModal: otvoriPotvrdu } = useModal();
 
   useEffect(() => {
     if (!spremno) return;
@@ -111,6 +126,25 @@ export default function PredmetOmiljeni() {
       otkazano = true;
     };
   }, [spremno, authUser?.id]);
+
+  async function obrisi(predmet) {
+    const id = predmet.id || predmet.sifra;
+
+    otvoriPotvrdu("Sigurno OBRISATI?", async () => {
+      showLoading();
+      try {
+        await PredmetiServices.obrisi(id);
+        setOmiljeniPredmeti((prev) =>
+          prev.filter((p) => String(p.id || p.sifra) !== String(id)),
+        );
+      } catch (error) {
+        console.error("Greška pri brisanju predmeta:", error);
+        alert("Predmet nije moguće obrisati.");
+      } finally {
+        hideLoading();
+      }
+    });
+  }
 
   async function ukloniIzOmiljenih(idZaUklanjanje) {
     const id = String(idZaUklanjanje);
@@ -189,6 +223,21 @@ export default function PredmetOmiljeni() {
     }
   }
 
+  function dohvatiIkonaKategorije(kategorijaVal) {
+    if (!kategorijaVal) return "";
+    if (typeof kategorijaVal === "object") return kategorijaVal.ikona ?? "";
+    const kategorija = kategorije.find(
+      (k) => String(k.id) === String(kategorijaVal),
+    );
+    return kategorija?.ikona ?? "";
+  }
+
+  function prikaziNazivOznake(oznaka) {
+    if (!oznaka) return "";
+    if (typeof oznaka === "object") return oznaka.naziv || oznaka.name || "";
+    return String(oznaka);
+  }
+
   function prikaziNazivKategorije(kategorijaVal) {
     if (!kategorijaVal) return "Nepoznato";
     if (typeof kategorijaVal === "object" && kategorijaVal.naziv) {
@@ -235,7 +284,7 @@ export default function PredmetOmiljeni() {
         </div>
       </motion.div>
 
-      <Row xs={1} sm={1} md={2} lg={4} className="g-3">
+      <Row xs={1} sm={2} lg={3} xl={4} className="g-3">
         {loading ? (
           <Col xs={12}>
             <p className="text-muted text-center py-4">Učitavanje...</p>
@@ -244,95 +293,26 @@ export default function PredmetOmiljeni() {
           filtriraniOmiljeni.map((c) => {
             const pId = c.id || c.sifra;
             const jeZavrseno = jeAukcijaZavrsena(c.zavrsava);
-            const imaPonuda = Array.isArray(c.ponude) && c.ponude.length > 0;
-            const zadnjaPonuda = imaPonuda
-              ? c.ponude[c.ponude.length - 1].cijena
-              : null;
-
-            let siroveSlike =
-              c.slike || c.slikaUrls || (c.slika ? [c.slika] : []);
-            if (!Array.isArray(siroveSlike)) {
-              siroveSlike =
-                typeof siroveSlike === "string" ? [siroveSlike] : [];
-            }
 
             return (
-              <Col key={pId} >
-                <Card 
-                  className="h-100 shadow-sm border-0 overflow-hidden position-relative"
-                  style={{ opacity: jeZavrseno ? 0.75 : 1 }}>
-                  <button
-                    type="button"
-                    className="btn rounded-circle d-flex align-items-center justify-content-center p-0 shadow-sm border-0"
-                    style={{
-                      position: "absolute",
-                      top: ".5rem",
-                      right: ".5rem",
-                      zIndex: 10,
-                      width: "2.25rem",
-                      height: "2.25rem",
-                      backgroundColor: "rgba(255, 255, 255, 0.9)",
-                    }}
-                    onClick={() => ukloniIzOmiljenih(pId)}
-                    aria-label={`Ukloni ${c.naziv} iz omiljenih`}
-                    title="Ukloni iz omiljenih">
-                    <FaHeart color="#dc3545" aria-hidden="true" />
-                  </button>
-
-                  {siroveSlike.length > 0 && (
-                    <Carousel data-bs-theme="dark" interval={null} className="bg-light">
-                      {siroveSlike.map((slikaItem, idx) => (
-                        <Carousel.Item key={idx}>
-                          <img
-                            className="d-block w-100"
-                            src={dohvatiIzvorSlike(slikaItem)}
-                            alt=""
-                            loading={idx === 0 ? "eager" : "lazy"}
-                            decoding="async"
-                            style={{ height: "180px", objectFit: "cover" }}
-                          />
-                        </Carousel.Item>
-                      ))}
-                    </Carousel>
+              <Col key={pId}>
+                <PredmetKartica
+                  predmet={c}
+                  kategorijaNaziv={prikaziNazivKategorije(c.kategorija)}
+                  kategorijaIkona={dohvatiIkonaKategorije(c.kategorija)}
+                  oznake={(Array.isArray(c.oznake) ? c.oznake : []).map(
+                    prikaziNazivOznake,
                   )}
-
-                  <Card.Body className="d-flex flex-column">
-                    <Card.Title style={{ color: "#1a3580" }}>
-                      {c.naziv}
-                    </Card.Title>
-                    <Card.Text
-                      className="text-secondary flex-grow-1 mb-4"
-                      style={{ fontSize: ".9rem" }}>
-                      <ExpandableText text={c.opis} maxLength={60} />
-                    </Card.Text>
-
-                    <div className="small text-muted">
-                      Kategorija: {prikaziNazivKategorije(c.kategorija)}
-                    </div>
-
-                    {imaPonuda && (
-                      <div className="small text-muted">
-                        Zadnja ponuda: {zadnjaPonuda} €
-                      </div>
-                    )}
-
-                    <div className="border-top pt-2 mt-1 mb-3">
-                      <small className="text-muted d-block">
-                        <strong>Završava:</strong> {formatirajDatum(c.zavrsava)}
-                      </small>
-                      <Odbrojavanje zavrsava={c.zavrsava} />
-                    </div>
-
-                    <Button
-                      variant={jeZavrseno ? "secondary" : "primary"}
-                      size="sm"
-                      className="w-100 mb-2"
-                      disabled={jeZavrseno}
-                      onClick={() => otvoriModalZaPonudu(c)}>
-                      {jeZavrseno ? "Aukcija je završila" : "Tvoja ponuda"}
-                    </Button>
-                  </Card.Body>
-                </Card>
+                  jeOmiljen
+                  onToggleOmiljeni={() => ukloniIzOmiljenih(pId)}
+                  jeZavrseno={jeZavrseno}
+                  onBid={() => otvoriModalZaPonudu(c)}
+                  mozeUredivati={smijeMijenjatiPredmet(c, authUser)}
+                  onEdit={() =>
+                    navigate(`/predmeti/promijeni/${c.id || c.sifra}`)
+                  }
+                  onDelete={() => obrisi(c)}
+                />
               </Col>
             );
           })

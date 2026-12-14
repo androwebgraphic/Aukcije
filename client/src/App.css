@@ -8,6 +8,7 @@
 @font-face {
   font-family: 'BerkshireSwash-Regular';
   src: url('/fonts/BerkshireSwash-Regular.ttf') format('truetype');
+  font-display: swap;
 }
 
 /* Osnovni layout */
@@ -648,4 +649,14 @@ textarea::-moz-selection {
 .info .entitet p {
   margin: 0;
   line-height: 1.2;
+}
+
+
+footer .nav-link {
+  color: var(--primary-txt) !important;
+}
+
+footer .nav-link:hover,
+footer .nav-link:focus-visible {
+  color: var(--hover-color) !important;
 }

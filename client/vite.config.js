@@ -5,6 +5,20 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
+    // Dostupno s mobitela na istoj Wi-Fi mreži (npr. http://192.168.1.6:5173).
+    host: true,
+    port: 5173,
+    // Dopusti pristup preko Bonjour imena, npr. andreass-Mac-mini.local
+    allowedHosts: ['.local'],
+    proxy: {
+      '/api': 'http://localhost:3000',
+      '/uploads': 'http://localhost:3000',
+    },
+  },
+  preview: {
+    host: true,
+    port: 4173,
+    strictPort: true,
     proxy: {
       '/api': 'http://localhost:3000',
       '/uploads': 'http://localhost:3000',

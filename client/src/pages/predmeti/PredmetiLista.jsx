@@ -671,6 +671,8 @@ export default function PredmetiList() {
 															className="d-block w-100"
 															src={dohvatiIzvorSlike(slikaItem)}
 															alt={`${c.naziv} – slika ${idx + 1}`}
+															loading={idx === 0 ? "eager" : "lazy"}
+															decoding="async"
 															style={{ height: "140px", objectFit: "cover" }}
 														/>
 													</Carousel.Item>

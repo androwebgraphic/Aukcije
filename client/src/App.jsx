@@ -46,6 +46,7 @@ function App() {
 			<Container>
 				<Header />
 
+				<main>
 				<Suspense fallback={<div className="text-center py-5 text-white">Učitavanje…</div>}>
           <Routes>
             {/* <LoadingSpinner /> */}
@@ -126,6 +127,7 @@ function App() {
 					<Route path={RouteNames.UVJETI} element={<Uvjeti />} />
 				</Routes>
 				</Suspense>
+				</main>
 
         			<Footer />
 			</Container>

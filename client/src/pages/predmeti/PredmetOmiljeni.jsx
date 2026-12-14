@@ -287,6 +287,8 @@ export default function PredmetOmiljeni() {
                             className="d-block w-100"
                             src={dohvatiIzvorSlike(slikaItem)}
                             alt=""
+                            loading={idx === 0 ? "eager" : "lazy"}
+                            decoding="async"
                             style={{ height: "180px", objectFit: "cover" }}
                           />
                         </Carousel.Item>

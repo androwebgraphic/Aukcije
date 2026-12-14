@@ -5,9 +5,7 @@ import Heading from "../components/UI/Heading";
 import { useState, useEffect } from "react";
 
 import StatistikeService from "../services/statistike/StatistikeService";
-import { LordIcon } from "@lordicon/react";
-// Inicijalizacija LordIcon elementa s Lottie engineom
-// defineElement(lottie.loadAnimation);
+import { FaInfoCircle, FaTags, FaBoxOpen, FaUsers, FaBookmark, FaLeaf } from "react-icons/fa";
 import useLoading from "../hooks/useLoading";
 
 export default function Home() {
@@ -100,12 +98,7 @@ const { showLoading, hideLoading, postaviNaslov} = useLoading()
           <Card className="mb-3 shadow-lg border-0 info">
             <Heading as="h2">
               Info{" "}
-              <LordIcon
-                style={{ width: "2rem", height: "2rem" }}
-                colors="primary:#ffffff,secondary:#333333"
-                src="/lordicon/info.json"
-                trigger="hover"
-              />
+              <FaInfoCircle size="2rem" color="#ffffff" aria-hidden="true" />
             </Heading>
 
             <Card.Body className="text-center">
@@ -115,12 +108,7 @@ const { showLoading, hideLoading, postaviNaslov} = useLoading()
                 <Col xs={6}>
                   <Heading as="h3">
                     Kategorije{" "}
-                    <LordIcon
-                      style={{ width: "2rem", height: "2rem" }}
-                      colors="primary:#ff5733,secondary:#333333"
-                      src="/lordicon/categories.json"
-                      trigger="hover"
-                    />
+                    <FaTags size="2rem" color="#ff5733" aria-hidden="true" />
                   </Heading>
                 </Col>
                 <Col xs={6}>
@@ -136,11 +124,7 @@ const { showLoading, hideLoading, postaviNaslov} = useLoading()
                 <Col xs={6}>
                   <Heading as="h3">
                     Predmeti{" "}
-                    <LordIcon
-                      style={{ width: "2rem", height: "2rem" }}
-                      src="/lordicon/predmeti.json"
-                      trigger="hover"
-                    />
+                    <FaBoxOpen size="2rem" color="#1a3580" aria-hidden="true" />
                   </Heading>
                 </Col>
                 <Col xs={6}>
@@ -156,11 +140,7 @@ const { showLoading, hideLoading, postaviNaslov} = useLoading()
                 <Col xs={6}>
                   <Heading as="h3">
                     Korisnici{" "}
-                    <LordIcon
-                      style={{ width: "2rem", height: "2rem" }}
-                      src="/lordicon/users.json"
-                      trigger="hover"
-                    />
+                    <FaUsers size="2rem" color="#1a3580" aria-hidden="true" />
                   </Heading>
                 </Col>
                 <Col xs={6}>
@@ -174,11 +154,7 @@ const { showLoading, hideLoading, postaviNaslov} = useLoading()
                 <Col xs={6}>
                   <Heading as="h3">
                     Oznake{" "}
-                    <LordIcon
-                      style={{ width: "2rem", height: "2rem" }}
-                      src="/lordicon/bookmark.json"
-                      trigger="hover"
-                    />
+                    <FaBookmark size="2rem" color="#1a3580" aria-hidden="true" />
                   </Heading>
                 </Col>
                 <Col xs={6}>
@@ -210,12 +186,7 @@ const { showLoading, hideLoading, postaviNaslov} = useLoading()
 
         <p className="text-center" style={{ margin: "2rem" }}>
           Sretno svima{" "}
-          <LordIcon
-            style={{ width: "4rem", height: "4rem" }}
-            colors="primary:#00f900,secondary:#00ff00"
-            src="/lordicon/shamrock.json"
-            trigger="hover"
-          />
+          <FaLeaf size="4rem" color="#00c853" aria-hidden="true" />
         </p>
       </Row>
     </>

@@ -1,0 +1,128 @@
+generator client{
+
+  provider = "prisma-client-js"
+}
+
+datasource db {
+
+  provider = "postgresql"
+
+  url = env("DATABASE_URL")
+}
+
+enum Uloga{
+
+  ADMIN
+  KORISNIK
+}
+
+enum StatusPredmeta {
+
+  AKTIVAN
+  ZAVRSEN
+  OTKAZAN
+}
+
+model Korisnik{
+
+  id           String @id @default(cuid())
+  email        String @unique
+  lozinkaHash  String
+  ime          String
+  uloga        Uloga @default(KORISNIK)
+  aktivan      Boolean @default(true)
+  createdAt    DateTime @default(now())
+
+  predmeti Predmet[] @relation("Vlasnik")
+  dobiveni Predmet[] @relation("Pobjednik")
+  ponude   Ponuda[]
+  omiljeni Omiljeni[] 
+
+}
+
+model Kategorija {
+
+  id       String @id @default(cuid())
+  naziv    String @unique
+  opis     String
+  ikona    String?
+  predmeti Predmet[]
+}
+
+model Oznaka{
+
+  id       String    @id @default(cuid())
+  naziv    String    
+  predmeti OznakaPredmeta[]
+}
+
+model Predmet {
+id String @id @default(cuid())
+naziv String
+opis String
+/// u centima
+pocetnaCijena Int
+/// u centima; mijenja se samo kroz ponudu
+trenutnaCijena Int
+/// u centima; najmanji korak između dvije ponude
+minimalniKorak Int @default(100)
+stanje String?
+godinaNastanka Int?
+dodano DateTime @default(now())
+zavrsava DateTime
+status StatusPredmeta @default(AKTIVAN)
+zatvoreno DateTime?
+vlasnikId String
+vlasnik Korisnik @relation("Vlasnik", fields: [vlasnikId], references: [id])
+kategorijaId String
+kategorija Kategorija @relation(fields: [kategorijaId], references: [id])
+pobjednikId String?
+pobjednik Korisnik? @relation("Pobjednik", fields: [pobjednikId], references: [id])
+oznake OznakaPredmeta[]
+slike SlikaPredmeta[]
+ponude Ponuda[]
+omiljeni Omiljeni[]
+@@index([status, zavrsava])
+@@index([kategorijaId, status, zavrsava])
+@@index([vlasnikId])
+@@index([pobjednikId])
+}
+
+model OznakaPredmeta {
+predmetId String
+oznakaId String
+predmet Predmet @relation(fields: [predmetId], references: [id], onDelete: Cascade)
+oznaka Oznaka @relation(fields: [oznakaId], references: [id], onDelete: Cascade)
+@@id([predmetId, oznakaId])
+}
+
+model SlikaPredmeta {
+id String @id @default(cuid())
+url String
+pozicija Int @default(0)
+predmetId String
+predmet Predmet @relation(fields: [predmetId], references: [id], onDelete: Cascade)
+@@index([predmetId])
+}
+
+model Ponuda {
+id String @id @default(cuid())
+iznos Int // u centima
+createdAt DateTime @default(now())
+predmetId String
+predmet Predmet @relation(fields: [predmetId], references: [id], onDelete: Cascade)
+korisnikId String
+korisnik Korisnik @relation(fields: [korisnikId], references: [id])
+
+@@index([predmetId, iznos])
+@@index([korisnikId, createdAt])
+}
+
+model Omiljeni {
+korisnikId String
+predmetId String
+createdAt DateTime @default(now())
+korisnik Korisnik @relation(fields: [korisnikId], references: [id], onDelete: Cascade)
+predmet Predmet @relation(fields: [predmetId], references: [id], onDelete: Cascade)
+@@id([korisnikId, predmetId])
+}

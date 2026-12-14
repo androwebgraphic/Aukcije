@@ -1,0 +1,206 @@
+import { Router } from 'express';
+import bcrypt from 'bcrypt';
+import { z } from 'zod';
+import { prisma } from '../prisma.js';
+import { requireAuth, requireAdmin } from '../middleware/auth.js';
+
+const router = Router();
+
+const ulogaSchema = z.enum(['ADMIN', 'KORISNIK']);
+
+const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email({ error: 'Neispravan email' }));
+
+const lozinkaSchema = z
+  .string()
+  .min(8, 'Lozinka mora imati barem 8 znakova')
+  .regex(/[a-z]/, 'Mora sadržavati malo slovo')
+  .regex(/[A-Z]/, 'Mora sadržavati veliko slovo')
+  .regex(/\d/, 'Mora sadržavati broj')
+  .regex(/[^a-zA-Z0-9]/, 'Mora sadržavati poseban znak');
+
+const noviKorisnikSchema = z.object({
+  ime: z.string().trim().min(2).max(50).optional(),
+  email: emailSchema,
+  lozinka: lozinkaSchema,
+  uloga: ulogaSchema.default('KORISNIK'),
+});
+
+const promjenaKorisnikaSchema = z.object({
+  ime: z.string().trim().min(2).max(50).optional(),
+  email: emailSchema,
+  uloga: ulogaSchema,
+});
+
+const promjenaLozinkeSchema = z.object({
+  lozinka: lozinkaSchema,
+});
+
+const sigurniSelect = {
+  id: true,
+  ime: true,
+  email: true,
+  uloga: true,
+  aktivan: true,
+  createdAt: true,
+};
+
+// GET /api/korisnici — admin
+router.get('/', requireAuth, requireAdmin, async (req, res) => {
+  const data = await prisma.korisnik.findMany({
+    orderBy: { createdAt: 'desc' },
+    select: sigurniSelect,
+  });
+
+  res.json({ success: true, data });
+});
+
+// GET /api/korisnici/:id — admin
+router.get('/:id', requireAuth, requireAdmin, async (req, res) => {
+  const data = await prisma.korisnik.findUnique({
+    where: { id: req.params.id },
+    select: sigurniSelect,
+  });
+
+  if (!data) {
+    return res.status(404).json({
+      success: false,
+      message: 'Korisnik ne postoji',
+    });
+  }
+
+  res.json({ success: true, data });
+});
+
+// POST /api/korisnici — admin
+router.post('/', requireAuth, requireAdmin, async (req, res) => {
+  const data = noviKorisnikSchema.parse(req.body);
+  const hash = await bcrypt.hash(data.lozinka, 12);
+
+  const korisnik = await prisma.korisnik.create({
+    data: {
+      ime: data.ime ?? data.email.split('@')[0],
+      email: data.email,
+      lozinkaHash: hash,
+      uloga: data.uloga,
+    },
+    select: sigurniSelect,
+  });
+
+  res.status(201).json({ success: true, data: korisnik });
+});
+
+// PUT /api/korisnici/:id — admin; samo ime, email, uloga
+router.put('/:id', requireAuth, requireAdmin, async (req, res) => {
+  const data = promjenaKorisnikaSchema.parse(req.body);
+
+  const postojeci = await prisma.korisnik.findUnique({
+    where: { id: req.params.id },
+  });
+
+  if (!postojeci) {
+    return res.status(404).json({
+      success: false,
+      message: 'Korisnik ne postoji',
+    });
+  }
+
+  // ne dopusti da zadnji admin postane običan korisnik
+  if (postojeci.uloga === 'ADMIN' && data.uloga === 'KORISNIK') {
+    const drugiAdmini = await prisma.korisnik.count({
+      where: {
+        uloga: 'ADMIN',
+        aktivan: true,
+        id: { not: req.params.id },
+      },
+    });
+
+    if (drugiAdmini === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Mora ostati barem jedan aktivni administrator',
+      });
+    }
+  }
+
+  const korisnik = await prisma.korisnik.update({
+    where: { id: req.params.id },
+    data: {
+      ime: data.ime ?? postojeci.ime,
+      email: data.email,
+      uloga: data.uloga,
+    },
+    select: sigurniSelect,
+  });
+
+  res.json({ success: true, data: korisnik });
+});
+
+// PUT /api/korisnici/:id/lozinka — admin
+router.put('/:id/lozinka', requireAuth, requireAdmin, async (req, res) => {
+  const { lozinka } = promjenaLozinkeSchema.parse(req.body);
+  const hash = await bcrypt.hash(lozinka, 12);
+
+  await prisma.korisnik.update({
+    where: { id: req.params.id },
+    data: { lozinkaHash: hash },
+  });
+
+  res.json({ success: true, message: 'Lozinka je promijenjena' });
+});
+
+// DELETE /api/korisnici/:id — admin; deaktivacija, ne brisanje
+router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {
+  const id = req.params.id;
+
+  const korisnik = await prisma.korisnik.findUnique({
+    where: { id },
+  });
+
+  if (!korisnik) {
+    return res.status(404).json({
+      success: false,
+      message: 'Korisnik ne postoji',
+    });
+  }
+
+  if (id === req.korisnik.id) {
+    return res.status(400).json({
+      success: false,
+      message: 'Ne možeš deaktivirati vlastiti račun',
+    });
+  }
+
+  // ne dopusti da ostane nula aktivnih admina
+  if (korisnik.uloga === 'ADMIN' && korisnik.aktivan) {
+    const drugiAdmini = await prisma.korisnik.count({
+      where: {
+        uloga: 'ADMIN',
+        aktivan: true,
+        id: { not: id },
+      },
+    });
+
+    if (drugiAdmini === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Mora ostati barem jedan aktivni administrator',
+      });
+    }
+  }
+
+  await prisma.korisnik.update({
+    where: { id },
+    data: { aktivan: false },
+  });
+
+  res.json({
+    success: true,
+    message: 'Korisnik je deaktiviran',
+  });
+});
+
+export default router;

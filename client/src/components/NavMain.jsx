@@ -5,6 +5,7 @@ import { APP_NAME, RouteNames } from '../constants';
 import { Link, useNavigate } from 'react-router-dom';
 import { NavDropdown, Badge,Col,Row} from 'react-bootstrap';
 import KategorijeServices from '../services/kategorije/KategorijeServices';
+import ObavijestiService from '../services/obavijesti/ObavijestiService';
 import useAuth from '../hooks/useAuth';
 import aukcijelogo from '../img/Aukcije logo.png'
 import { FaHeart } from 'react-icons/fa6';
@@ -14,6 +15,7 @@ function NavMain() {
   const { isLoggedIn, isAdmin, authUser, logout } = useAuth();
   const [expanded, setExpanded] = useState(false);
   const [kategorije, setKategorije] = useState([]);
+  const [neProcitanihObavijesti, setNeProcitanihObavijesti] = useState(0);
 
   async function ucitajKategorije() {
     try {
@@ -27,6 +29,34 @@ function NavMain() {
   useEffect(() => {
     ucitajKategorije();
   }, []);
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setNeProcitanihObavijesti(0);
+      return;
+    }
+
+    let otkazano = false;
+
+    async function ucitajBroj() {
+      try {
+        const odgovor = await ObavijestiService.broj();
+        if (!otkazano && odgovor?.success) {
+          setNeProcitanihObavijesti(odgovor.data?.broj ?? 0);
+        }
+      } catch (error) {
+        console.error("Greška pri učitavanju broja obavijesti:", error);
+      }
+    }
+
+    ucitajBroj();
+    const interval = setInterval(ucitajBroj, 30000);
+
+    return () => {
+      otkazano = true;
+      clearInterval(interval);
+    };
+  }, [isLoggedIn]);
 
   // „Omiljeni” nije stvarna kategorija predmeta (nema svojih predmeta),
   // nego stranica s omiljenima — zato je ne prikazujemo u izborniku.
@@ -126,6 +156,28 @@ function NavMain() {
                 </NavDropdown.Item>
               ))}
             </NavDropdown>
+
+            {isLoggedIn && (
+              <>
+                <Nav.Link
+                  as={Link}
+                  to={RouteNames.OBAVIJESTI}
+                  onClick={() => setExpanded(false)}>
+                  Obavijesti{" "}
+                  {neProcitanihObavijesti > 0 && (
+                    <Badge bg="danger" className="ms-1">
+                      {neProcitanihObavijesti}
+                    </Badge>
+                  )}
+                </Nav.Link>
+                <Nav.Link
+                  as={Link}
+                  to={RouteNames.RAZGOVORI}
+                  onClick={() => setExpanded(false)}>
+                  Poruke
+                </Nav.Link>
+              </>
+            )}
 
           <hr />
 

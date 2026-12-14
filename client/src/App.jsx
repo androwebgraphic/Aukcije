@@ -38,6 +38,9 @@ const OznakePromjena = lazy(() => import("./pages/oznake/OznakePromjena.jsx"));
 
 
 const Uvjeti = lazy(() => import("./pages/Uvjeti.jsx"));
+const Obavijesti = lazy(() => import("./pages/obavijesti/Obavijesti.jsx"));
+const Razgovori = lazy(() => import("./pages/poruke/Razgovori.jsx"));
+const Razgovor = lazy(() => import("./pages/poruke/Razgovor.jsx"));
 
 function App() {
 	return (
@@ -124,6 +127,18 @@ function App() {
 						element={<ZasticenaRuta adminOnly><OznakePromjena /></ZasticenaRuta>}
 					/>
 
+					<Route
+						path={RouteNames.OBAVIJESTI}
+						element={<ZasticenaRuta><Obavijesti /></ZasticenaRuta>}
+					/>
+					<Route
+						path={RouteNames.RAZGOVORI}
+						element={<ZasticenaRuta><Razgovori /></ZasticenaRuta>}
+					/>
+					<Route
+						path={RouteNames.RAZGOVOR}
+						element={<ZasticenaRuta><Razgovor /></ZasticenaRuta>}
+					/>
 					<Route path={RouteNames.UVJETI} element={<Uvjeti />} />
 				</Routes>
 				</Suspense>

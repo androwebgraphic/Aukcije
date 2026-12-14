@@ -40,6 +40,11 @@ export const RouteNames = {
 
 	//nadzorna ploca
 	NADZORNA_PLOCA: "/nadzorna-ploca",
+
+	//obavijesti i poruke
+	OBAVIJESTI: "/obavijesti",
+	RAZGOVORI: "/razgovori",
+	RAZGOVOR: "/razgovori/:id",
 };
 
 //memorija, localStorage, firebase

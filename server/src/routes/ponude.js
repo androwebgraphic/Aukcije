@@ -35,7 +35,6 @@ router.get('/predmeti/:id/ponude', async (req, res) => {
       id: true,
       iznos: true,
       createdAt: true,
-      korisnik: { select: { id: true, ime: true } },
     },
   });
 

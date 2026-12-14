@@ -10,7 +10,7 @@ export function jeAdmin(korisnik) {
 export function jeVlasnikPredmeta(predmet, korisnik) {
   if (!predmet || !korisnik) return false;
 
-  const vlasnik = predmet.korisnikId ?? predmet.korisnik;
+  const vlasnik = predmet.vlasnikId ?? predmet.korisnikId ?? predmet.korisnik;
   if (vlasnik === undefined || vlasnik === null || vlasnik === "") return false;
 
   return String(vlasnik) === String(korisnik.id);

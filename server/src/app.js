@@ -14,6 +14,8 @@ import slikeRoutes from './routes/slike.js';
 import ponudeRoutes from './routes/ponude.js';
 import omiljeniRoutes from './routes/omiljeni.js';
 import statistikaRoutes from './routes/statistika.js';
+import obavijestiRoutes from './routes/obavijesti.js';
+import razgovoriRoutes from './routes/razgovori.js';
 import { errorHandler } from './middleware/error.js';
 import { uploadDir } from './middleware/upload.js';
 
@@ -69,6 +71,8 @@ app.use('/api', slikeRoutes);
 app.use('/api', ponudeRoutes);
 app.use('/api', omiljeniRoutes);
 app.use('/api', statistikaRoutes);
+app.use('/api', obavijestiRoutes);
+app.use('/api', razgovoriRoutes);
 
 if (env.NODE_ENV === 'production') {
   const dist = path.resolve(__dirname, '../../client/dist');

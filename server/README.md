@@ -23,6 +23,19 @@ Health: `GET /api/health`
 - `GET /api/auth/me`
 - `POST /api/auth/odjava`
 
+### Obavijesti i razgovori
+
+- `GET /api/obavijesti`
+- `GET /api/obavijesti/broj`
+- `PATCH /api/obavijesti/:id/procitano`
+- `GET /api/razgovori`
+- `GET /api/razgovori/:id`
+- `POST /api/razgovori/:id/poruke`
+- `PATCH /api/razgovori/:id/procitano`
+
+Razgovor se otvara samo nakon završetka aukcije, isključivo između
+prodavača i pobjednika. Javni API ne vraća imena ni emailove korisnika.
+
 ### Kategorije
 - `GET /api/kategorije`
 - `GET /api/kategorije/:id`

@@ -8,7 +8,6 @@ const includePredmeta = {
   kategorija: true,
   slike: { orderBy: { pozicija: 'asc' } },
   oznake: { include: { oznaka: true } },
-  vlasnik: { select: { id: true, ime: true } },
   ponude: {
     orderBy: { iznos: 'desc' },
     take: 1,
@@ -16,7 +15,6 @@ const includePredmeta = {
       id: true,
       iznos: true,
       createdAt: true,
-      korisnik: { select: { id: true, ime: true } },
     },
   },
   _count: { select: { ponude: true } },

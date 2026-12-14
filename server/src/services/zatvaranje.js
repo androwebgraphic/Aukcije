@@ -1,5 +1,6 @@
 import cron from 'node-cron';
 import { prisma } from '../prisma.js';
+import { env } from '../config/env.js';
 
 /**
  * Zatvara istekle aukcije, postavlja pobjednika i u istoj transakciji
@@ -38,6 +39,9 @@ export async function zatvoriIstekle() {
       });
 
       if (update.count === 0) return false;
+
+      // U developmentu se aukcija zatvara, ali obavijesti i chat se ne kreiraju.
+      if (!env.CHAT_ENABLED) return true;
 
       let razgovor = null;
 

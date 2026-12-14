@@ -13,6 +13,7 @@ import { FaHeart } from 'react-icons/fa6';
 function NavMain() {
   const navigate = useNavigate();
   const { isLoggedIn, isAdmin, authUser, logout } = useAuth();
+  const CHAT_ENABLED = import.meta.env.PROD;
   const [expanded, setExpanded] = useState(false);
   const [kategorije, setKategorije] = useState([]);
   const [neProcitanihObavijesti, setNeProcitanihObavijesti] = useState(0);
@@ -31,7 +32,7 @@ function NavMain() {
   }, []);
 
   useEffect(() => {
-    if (!isLoggedIn) {
+    if (!isLoggedIn || !CHAT_ENABLED) {
       setNeProcitanihObavijesti(0);
       return;
     }
@@ -56,7 +57,7 @@ function NavMain() {
       otkazano = true;
       clearInterval(interval);
     };
-  }, [isLoggedIn]);
+  }, [isLoggedIn, CHAT_ENABLED]);
 
   // „Omiljeni” nije stvarna kategorija predmeta (nema svojih predmeta),
   // nego stranica s omiljenima — zato je ne prikazujemo u izborniku.
@@ -157,7 +158,7 @@ function NavMain() {
               ))}
             </NavDropdown>
 
-            {isLoggedIn && (
+            {isLoggedIn && CHAT_ENABLED && (
               <>
                 <Nav.Link
                   as={Link}

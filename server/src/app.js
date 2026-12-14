@@ -71,8 +71,10 @@ app.use('/api', slikeRoutes);
 app.use('/api', ponudeRoutes);
 app.use('/api', omiljeniRoutes);
 app.use('/api', statistikaRoutes);
-app.use('/api', obavijestiRoutes);
-app.use('/api', razgovoriRoutes);
+if (env.CHAT_ENABLED) {
+  app.use('/api', obavijestiRoutes);
+  app.use('/api', razgovoriRoutes);
+}
 
 if (env.NODE_ENV === 'production') {
   const dist = path.resolve(__dirname, '../../client/dist');

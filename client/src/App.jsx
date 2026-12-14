@@ -127,18 +127,22 @@ function App() {
 						element={<ZasticenaRuta adminOnly><OznakePromjena /></ZasticenaRuta>}
 					/>
 
-					<Route
-						path={RouteNames.OBAVIJESTI}
-						element={<ZasticenaRuta><Obavijesti /></ZasticenaRuta>}
-					/>
-					<Route
-						path={RouteNames.RAZGOVORI}
-						element={<ZasticenaRuta><Razgovori /></ZasticenaRuta>}
-					/>
-					<Route
-						path={RouteNames.RAZGOVOR}
-						element={<ZasticenaRuta><Razgovor /></ZasticenaRuta>}
-					/>
+					{import.meta.env.PROD && (
+						<>
+							<Route
+								path={RouteNames.OBAVIJESTI}
+								element={<ZasticenaRuta><Obavijesti /></ZasticenaRuta>}
+							/>
+							<Route
+								path={RouteNames.RAZGOVORI}
+								element={<ZasticenaRuta><Razgovori /></ZasticenaRuta>}
+							/>
+							<Route
+								path={RouteNames.RAZGOVOR}
+								element={<ZasticenaRuta><Razgovor /></ZasticenaRuta>}
+							/>
+						</>
+					)}
 					<Route path={RouteNames.UVJETI} element={<Uvjeti />} />
 				</Routes>
 				</Suspense>

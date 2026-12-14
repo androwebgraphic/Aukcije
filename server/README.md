@@ -36,6 +36,9 @@ Health: `GET /api/health`
 Razgovor se otvara samo nakon završetka aukcije, isključivo između
 prodavača i pobjednika. Javni API ne vraća imena ni emailove korisnika.
 
+U developmentu su obavijesti i chat isključeni (`CHAT_ENABLED=false`), a u
+produkciji uključeni (`CHAT_ENABLED=true`).
+
 ### Kategorije
 - `GET /api/kategorije`
 - `GET /api/kategorije/:id`

@@ -6,6 +6,9 @@ export default defineConfig({
     realtime: true,
   },
   auth: false,
+  buckets: {
+    "aukcije-slike": { access: "public_read" },
+  },
   // Branch policy: per-branch tuning
   branch: (branch) => {
     if (branch.isDefault) {

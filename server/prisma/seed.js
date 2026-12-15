@@ -2,8 +2,16 @@ import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import { prisma } from '../src/prisma.js';
 
-const email = process.env.SEED_ADMIN_EMAIL ?? 'admin@aukcije.hr';
-const lozinka = process.env.SEED_ADMIN_LOZINKA ?? 'Aukcije1234!';
+const jeProdukcija = process.env.NODE_ENV === 'production';
+const email = process.env.SEED_ADMIN_EMAIL ?? (jeProdukcija ? null : 'admin@aukcije.hr');
+const lozinka = process.env.SEED_ADMIN_LOZINKA ?? (jeProdukcija ? null : 'Aukcije1234!');
+
+if (!email || !lozinka) {
+  console.error('Seed preskočen: u produkciji postavi SEED_ADMIN_EMAIL i SEED_ADMIN_LOZINKA.');
+  await prisma.$disconnect();
+  process.exit(1);
+}
+
 const hash = await bcrypt.hash(lozinka, 12);
 
 await prisma.korisnik.upsert({
@@ -17,16 +25,18 @@ await prisma.korisnik.upsert({
   },
 });
 
-await prisma.korisnik.upsert({
-  where: { email: 'korisnik@aukcije.hr' },
-  update: {},
-  create: {
-    email: 'korisnik@aukcije.hr',
-    ime: 'Demo korisnik',
-    lozinkaHash: hash,
-    uloga: 'KORISNIK',
-  },
-});
+if (process.env.SEED_DEMO_KORISNIK === 'true') {
+  await prisma.korisnik.upsert({
+    where: { email: 'korisnik@aukcije.hr' },
+    update: {},
+    create: {
+      email: 'korisnik@aukcije.hr',
+      ime: 'Demo korisnik',
+      lozinkaHash: hash,
+      uloga: 'KORISNIK',
+    },
+  });
+}
 
 await prisma.kategorija.createMany({
   data: [

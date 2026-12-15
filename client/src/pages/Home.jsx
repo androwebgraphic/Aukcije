@@ -109,7 +109,7 @@ const { showLoading, hideLoading, postaviNaslov} = useLoading()
                 <Col xs={6}>
                   <Heading as="h3">
                     Kategorije{" "}
-                    {/* <FaTags size="2rem" color="#ff5733" aria-hidden="true" /> */}
+            
                   </Heading>
                 </Col>
                 <Col xs={6}>

@@ -8,7 +8,7 @@ cp .env.example .env
 
 npm install
 npx prisma migrate deploy   # ili: npm run db:migrate
-npm run db:seed      # admin@aukcije.hr + demo korisnik
+npm run db:seed      # admin; demo korisnik samo ako je SEED_DEMO_KORISNIK=true
 npm run dev
 ```
 
@@ -113,6 +113,8 @@ Testovi koriste `DATABASE_URL` iz `.env` i čiste svoje podatke po prefiksu.
 Ne pokreći ih nad produkcijskom bazom s važnim podacima.
 
 ## Deployment
+
+Detaljna checklista: [DEPLOYMENT-CHECKLIST.md](DEPLOYMENT-CHECKLIST.md)
 
 Preporuka: jedan Render/Railway servis + Neon PostgreSQL.
 

@@ -31,18 +31,29 @@ router.post('/predmeti/:id/slike', requireAuth, upload.single('slika'), async (r
     return res.status(400).json({ success: false, message: 'Nedostaje datoteka "slika"' });
   }
 
-  const url = `/uploads/${req.file.filename}`;
-  let varijante = {};
+  let podaci;
 
   try {
-    varijante = await generirajVarijante(req.file);
+    podaci = await generirajVarijante(req.file, req.params.id);
   } catch (error) {
+    await obrisiSlikuDatoteku(`/uploads/${req.file.filename}`);
     console.error('Generiranje varijanti slike nije uspjelo:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Sliku trenutno nije moguće spremiti',
+    });
   }
 
-  const slika = await prisma.slikaPredmeta.create({
-    data: { url, predmetId: req.params.id, ...varijante },
-  });
+  let slika;
+
+  try {
+    slika = await prisma.slikaPredmeta.create({
+      data: { predmetId: req.params.id, ...podaci },
+    });
+  } catch (error) {
+    await obrisiSveVarijante(podaci);
+    throw error;
+  }
 
   res.status(201).json({ success: true, data: slika });
 });

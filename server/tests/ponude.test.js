@@ -91,6 +91,26 @@ describe('ponude i omiljeni', () => {
     expect(JSON.stringify(res.body)).not.toContain('@example.com');
   });
 
+  it('admin može trajno obrisati predmet s ponudama', async () => {
+    const { ponudac1, predmet } = await pripremi();
+
+    await ponudac1.agent
+      .post(`/api/predmeti/${predmet.id}/ponude`)
+      .send({ iznos: 1100 })
+      .expect(201);
+
+    const admin = await registerAgent('admin-brisanje', 'ADMIN');
+
+    const obrisano = await admin.agent
+      .delete(`/api/predmeti/${predmet.id}`)
+      .expect(200);
+
+    expect(obrisano.body.message).toBe('Predmet je obrisan');
+    expect(
+      await prisma.predmet.findUnique({ where: { id: predmet.id } }),
+    ).toBeNull();
+  });
+
   it('omiljeni se dodaju i uklanjaju', async () => {
     const { ponudac1, predmet } = await pripremi();
 

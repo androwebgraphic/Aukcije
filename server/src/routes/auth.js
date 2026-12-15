@@ -11,6 +11,8 @@ const router = Router();
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 30,
+  // Testni suite registrira mnogo korisnika; u produkciji limit ostaje 30.
+  skip: () => process.env.NODE_ENV === 'test',
 });
 
 const registracijaSchema = z.object({

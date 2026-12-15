@@ -350,7 +350,9 @@ router.delete('/:id', requireAuth, async (req, res) => {
     });
   }
 
-  if (predmet._count.ponude > 0) {
+  // Vlasnik predmet s ponudama može samo otkazati; admin ga može trajno
+  // obrisati zajedno s ponudama, slikama i razgovorima (cascade).
+  if (predmet._count.ponude > 0 && !jeAdmin) {
     await prisma.predmet.update({
       where: { id: req.params.id },
       data: {

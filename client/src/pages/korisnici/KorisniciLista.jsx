@@ -17,6 +17,7 @@ import { APP_NAME, RouteNames } from "../../constants"
 import useLoading from "../../hooks/useLoading"
 import useModal from "../../hooks/useModal"
 import Heading from "../../components/UI/Heading"
+import useAuth from "../../hooks/useAuth"
 
 
   
@@ -30,7 +31,7 @@ function BedzUloge({ uloga }) {
     )
 }
 
-function Akcije({ korisnik, onUredi, onLozinka, onObrisi, punaSirina = false }) {
+function Akcije({ korisnik, onUredi, onLozinka, onObrisi, punaSirina = false, mozeBrisati = true }) {
     const razredGumba = punaSirina ? "flex-fill" : ""
     return (
         <div className={punaSirina ? "d-flex gap-2" : "d-flex gap-2 justify-content-center"}>
@@ -54,16 +55,18 @@ function Akcije({ korisnik, onUredi, onLozinka, onObrisi, punaSirina = false }) 
             >
                 <FaKey aria-hidden="true" />
             </Button>
-            <Button
-                variant="outline-danger"
-                size="sm"
-                className={razredGumba}
-                onClick={() => onObrisi(korisnik)}
-                title="Brisanje korisnika"
-                aria-label={`Brisanje korisnika: ${korisnik.email}`}
-            >
-                <FaTrash aria-hidden="true" />
-            </Button>
+            {mozeBrisati && (
+                <Button
+                    variant="outline-danger"
+                    size="sm"
+                    className={razredGumba}
+                    onClick={() => onObrisi(korisnik)}
+                    title="Brisanje korisnika"
+                    aria-label={`Brisanje korisnika: ${korisnik.email}`}
+                >
+                    <FaTrash aria-hidden="true" />
+                </Button>
+            )}
         </div>
     )
 }
@@ -74,10 +77,12 @@ function putanja(sablona, id) {
 
 export default function KorisniciLista() {
     const navigate = useNavigate()
+    const { authUser } = useAuth()
 
     const [korisnici, setKorisnici] = useState([])
     const [ucitavanje, setUcitavanje] = useState(true)
     const [upit, setUpit] = useState("")
+    const [prikaziNeaktivne, setPrikaziNeaktivne] = useState(false)
     const [pdfSeGenerira, setPdfSeGenerira] = useState(false)
 
     const [stranica, setStranica] = useState(1)
@@ -116,7 +121,7 @@ export default function KorisniciLista() {
     }
 
     async function brisanje(korisnik) {
-        showModal(`Sigurno obrisati korisnika ${korisnik.email}?`, async () => {
+        showModal(`Sigurno obrisati korisnika ${korisnik.email}? Ako ima predmete ili ponude, bit će deaktiviran umjesto trajno obrisan.`, async () => {
             showLoading()
             try {
                 const rezultat = await KorisniciService.obrisi(korisnik.id)
@@ -150,13 +155,19 @@ export default function KorisniciLista() {
         }
     }
 
+    const aktivniKorisnici = useMemo(
+        () => korisnici.filter((k) => k.aktivan !== false),
+        [korisnici]
+    )
+
     const prikazani = useMemo(() => {
+        const osnova = prikaziNeaktivne ? korisnici : aktivniKorisnici
         const q = upit.trim().toLowerCase()
-        if (!q) return korisnici
-        return korisnici.filter((k) =>
+        if (!q) return osnova
+        return osnova.filter((k) =>
             `${k.email ?? ""} ${k.uloga ?? ""}`.toLowerCase().includes(q)
         )
-    }, [korisnici, upit])
+    }, [korisnici, aktivniKorisnici, upit, prikaziNeaktivne])
 
     const ukupnoStavki = prikazani.length
     const ukupnoStranica = Math.ceil(ukupnoStavki / velicinaStranice) || 1
@@ -209,7 +220,9 @@ export default function KorisniciLista() {
         <>
         <Row className="g-2 align-items-center my-3">
           <Row>
-            <Heading as="h2">Lista korisnika  ({korisnici.length} korisnika)</Heading>
+            <Heading as="h2">
+                Lista korisnika ({prikaziNeaktivne ? korisnici.length : aktivniKorisnici.length} korisnika)
+            </Heading>
             <Col xs={6}>
       
                           <Button as={Link} to={RouteNames.KORISNIK_NOVI} variant="success">
@@ -249,6 +262,17 @@ export default function KorisniciLista() {
                                 aria-label="Pretraži korisnike"
                             />
                         </InputGroup>
+                        <Form.Check
+                            type="switch"
+                            id="prikazi-deaktivirane"
+                            label="Prikaži deaktivirane"
+                            checked={prikaziNeaktivne}
+                            onChange={(e) => {
+                                setPrikaziNeaktivne(e.target.checked)
+                                setStranica(1)
+                            }}
+                            className="text-white small text-nowrap"
+                        />
                         <div className="d-flex align-items-center gap-1">
                             <span
                                 className="small d-none d-sm-inline"
@@ -320,6 +344,11 @@ export default function KorisniciLista() {
                          
                                     <td className="text-break">
                                         {korisnik.email}
+                                        {korisnik.aktivan === false && (
+                                            <Badge bg="secondary" className="ms-2">
+                                                deaktiviran
+                                            </Badge>
+                                        )}
                                         <Button
                                             type="button"
                                             variant="link"
@@ -336,7 +365,7 @@ export default function KorisniciLista() {
                                         <BedzUloge uloga={korisnik.uloga} />
                                     </td>
                                     <td>
-                                        <Akcije korisnik={korisnik} {...akcije} />
+                                        <Akcije korisnik={korisnik} {...akcije} mozeBrisati={korisnik.id !== authUser?.id} />
                                     </td>
                                 </tr>
                             ))}
@@ -353,6 +382,11 @@ export default function KorisniciLista() {
                             <Card.Body>
                                 <div className="fw-bold text-break">
                                     {korisnik.email}
+                                    {korisnik.aktivan === false && (
+                                        <Badge bg="secondary" className="ms-2">
+                                            deaktiviran
+                                        </Badge>
+                                    )}
                                     <Button
                                         type="button"
                                         variant="link"
@@ -369,7 +403,7 @@ export default function KorisniciLista() {
                                     <BedzUloge uloga={korisnik.uloga} />
                                 </div>
                                 <div style={{ maxWidth: "22rem" }}>
-                                    <Akcije korisnik={korisnik} {...akcije} punaSirina />
+                                    <Akcije korisnik={korisnik} {...akcije} punaSirina mozeBrisati={korisnik.id !== authUser?.id} />
                                 </div>
                             </Card.Body>
                         </Card>

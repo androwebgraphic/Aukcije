@@ -192,14 +192,43 @@ router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {
     }
   }
 
-  await prisma.korisnik.update({
+  const zavisnosti = await prisma.korisnik.findUnique({
     where: { id },
-    data: { aktivan: false },
+    select: {
+      _count: {
+        select: {
+          predmeti: true,
+          dobiveni: true,
+          ponude: true,
+        },
+      },
+    },
   });
+
+  const imaPovijest =
+    (zavisnosti?._count.predmeti ?? 0) > 0 ||
+    (zavisnosti?._count.dobiveni ?? 0) > 0 ||
+    (zavisnosti?._count.ponude ?? 0) > 0;
+
+  // Korisnik s predmetima ili ponudama čuva se kao deaktiviran zbog povijesti
+  // i stranih ključeva. Korisnik bez povijesti se trajno briše.
+  if (imaPovijest) {
+    await prisma.korisnik.update({
+      where: { id },
+      data: { aktivan: false },
+    });
+
+    return res.json({
+      success: true,
+      message: 'Korisnik je deaktiviran',
+    });
+  }
+
+  await prisma.korisnik.delete({ where: { id } });
 
   res.json({
     success: true,
-    message: 'Korisnik je deaktiviran',
+    message: 'Korisnik je trajno obrisan',
   });
 });
 

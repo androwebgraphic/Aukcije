@@ -32,6 +32,24 @@ describe('auth i prava', () => {
     expect(res.body.data[0].lozinkaHash).toBeUndefined();
   });
 
+  it('admin trajno briše korisnika bez povijesti', async () => {
+    const admin = await registerAgent('admin-korisnici', 'ADMIN');
+    const cilj = await registerAgent('cilj-brisanja');
+
+    const korisnik = await prisma.korisnik.findUnique({
+      where: { email: cilj.email },
+    });
+
+    const res = await admin.agent
+      .delete(`/api/korisnici/${korisnik.id}`)
+      .expect(200);
+
+    expect(res.body.message).toBe('Korisnik je trajno obrisan');
+    expect(
+      await prisma.korisnik.findUnique({ where: { id: korisnik.id } }),
+    ).toBeNull();
+  });
+
   it('neprijavljeni ne može na /me', async () => {
     await api.get('/api/auth/me').expect(401);
   });

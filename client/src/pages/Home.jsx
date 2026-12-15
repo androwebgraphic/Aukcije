@@ -5,7 +5,8 @@ import Heading from "../components/UI/Heading";
 import { useState, useEffect } from "react";
 
 import StatistikeService from "../services/statistike/StatistikeService";
-import { FaInfoCircle, FaTags, FaBoxOpen, FaUsers, FaBookmark, FaLeaf } from "react-icons/fa";
+import { FaInfoCircle, FaTags, FaBoxOpen, FaUsers, FaBookmark } from "react-icons/fa";
+import { GiShamrock } from "react-icons/gi";
 import useLoading from "../hooks/useLoading";
 
 export default function Home() {
@@ -108,7 +109,7 @@ const { showLoading, hideLoading, postaviNaslov} = useLoading()
                 <Col xs={6}>
                   <Heading as="h3">
                     Kategorije{" "}
-                    <FaTags size="2rem" color="#ff5733" aria-hidden="true" />
+                    {/* <FaTags size="2rem" color="#ff5733" aria-hidden="true" /> */}
                   </Heading>
                 </Col>
                 <Col xs={6}>
@@ -186,7 +187,7 @@ const { showLoading, hideLoading, postaviNaslov} = useLoading()
 
         <p className="text-center" style={{ margin: "2rem" }}>
           Sretno svima{" "}
-          <FaLeaf size="4rem" color="#00c853" aria-hidden="true" />
+          <GiShamrock size="4rem" color="#00c853" aria-hidden="true" />
         </p>
       </Row>
     </>

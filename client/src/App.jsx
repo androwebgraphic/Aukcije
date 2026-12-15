@@ -21,6 +21,7 @@ const KategorijaNova = lazy(() => import("./pages/kategorije/KategorijaNova.jsx"
 const KategorijePromjena = lazy(() => import("./pages/kategorije/KategorijePromjena.jsx"));
 
 const PredmetiLista = lazy(() => import("./pages/predmeti/PredmetiLista.jsx"));
+const MojeAukcije = lazy(() => import("./pages/predmeti/MojeAukcije.jsx"));
 const PredmetNovi = lazy(() => import("./pages/predmeti/PredmetNovi.jsx"));
 const PredmetiPromjena = lazy(() => import("./pages/predmeti/PredmetiPromjena.jsx"));
 const PredmetOmiljeni = lazy(() => import("./pages/predmeti/PredmetOmiljeni.jsx"));
@@ -81,6 +82,10 @@ function App() {
 					<Route
 						path={RouteNames.PREDMETI_KATEGORIJA}
 						element={<PredmetiLista />}
+					/>
+					<Route
+						path={RouteNames.MOJE_AUKCIJE}
+						element={<ZasticenaRuta><MojeAukcije /></ZasticenaRuta>}
 					/>
 					<Route path={RouteNames.PREDMETI} element={<PredmetiLista />} />
 					<Route

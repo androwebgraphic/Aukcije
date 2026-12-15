@@ -5,10 +5,12 @@ import { RouteNames } from "../../constants"
 import KorisniciService from "../../services/korisnici/KorisniciService"
 import { ShemaRegistracija } from "../../schemas/SchemaKorisnik"
 import Heading from "../../components/UI/Heading";
-import {useEffect} from "react"
+import { useEffect, useRef } from "react"
 import Uvjeti from "../../pages/Uvjeti"
 import { useState } from "react";
 import useLoading from "../../hooks/useLoading";
+import { FaCopy, FaEye, FaEyeSlash, FaSyncAlt } from "react-icons/fa";
+import { generirajLozinku, pravilaLozinke } from "../../utils/lozinka";
 /**
  * Provjera postoji li već korisnik s tom e-mail adresom.
  * Usporedba ignorira velika/mala slova i praznine na početku/kraju.
@@ -46,7 +48,12 @@ export default function KorisnikoNovi() {
     const [korisnikZaUnos, setKorisnikZaUnos] = useState({})
     const [greska, setGreska] = useState("")
     const [errors, setErrors] = useState({})
-  const [saljem, setSaljem] = useState(false)
+    const [saljem, setSaljem] = useState(false)
+    const [lozinka, setLozinka] = useState("")
+    const [prikaziLozinku, setPrikaziLozinku] = useState(false)
+    const [generirano, setGenerirano] = useState(false)
+    const [kopirano, setKopirano] = useState(false)
+    const lozinkaRef = useRef(null)
     const { showLoading, hideLoading, postaviNaslov } = useLoading()
         
   useEffect(() => {
@@ -96,6 +103,47 @@ export default function KorisnikoNovi() {
     function prikaziModal(korisnik){
         setKorisnikZaUnos(korisnik)
         setShow(true)
+    }
+
+    function generirajNovuLozinku() {
+        const nova = generirajLozinku(16)
+        setLozinka(nova)
+        setPrikaziLozinku(true)
+        setGenerirano(true)
+        setKopirano(false)
+        ocistiGresku('lozinka')
+        lozinkaRef.current?.focus()
+    }
+
+    async function kopirajLozinku() {
+        if (!lozinka) {
+            alert("Prvo generirajte ili upišite lozinku.")
+            return
+        }
+
+        try {
+            if (!navigator.clipboard?.writeText) {
+                throw new Error("Clipboard API nije dostupan")
+            }
+            await navigator.clipboard.writeText(lozinka)
+            setKopirano(true)
+            setTimeout(() => setKopirano(false), 2000)
+        } catch (error) {
+            const input = lozinkaRef.current
+            if (!input) {
+                alert("Lozinku kopirajte ručno.")
+                return
+            }
+            input.focus()
+            input.select()
+            try {
+                document.execCommand("copy")
+                setKopirano(true)
+                setTimeout(() => setKopirano(false), 2000)
+            } catch {
+                alert("Lozinku kopirajte ručno.")
+            }
+        }
     }
 
     function ocistiGresku(polje) {
@@ -203,18 +251,85 @@ export default function KorisnikoNovi() {
                       <Form.Group controlId="lozinka" className="mt-2">
                           <Form.Label>Lozinka</Form.Label>
                           <Form.Control
-                            type="password"
+                            ref={lozinkaRef}
+                            type={prikaziLozinku ? "text" : "password"}
                             name="lozinka"
                             required
-                            placeholder="Upiši lozinku"
+                            placeholder="Upiši lozinku ili generiraj novu"
+                            value={lozinka}
+                            autoComplete="new-password"
                             isInvalid={!!errors.lozinka}
+                            onChange={(e) => {
+                                setLozinka(e.target.value)
+                                setGenerirano(false)
+                                ocistiGresku('lozinka')
+                            }}
                             onFocus={() => ocistiGresku('lozinka')}
                           />
                           <Form.Control.Feedback type="invalid">
                             {errors.lozinka}
                           </Form.Control.Feedback>
-                          <Form.Text className="text-muted">
-                            Najmanje 8 znakova, veliko i malo slovo, broj i interpunkcijski znak.
+                          <div className="d-flex flex-wrap gap-2 mt-2">
+                            <Button
+                              type="button"
+                              variant="outline-primary"
+                              size="sm"
+                              onClick={generirajNovuLozinku}
+                            >
+                              <FaSyncAlt className="me-1" aria-hidden="true" />
+                              Generiraj lozinku
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline-secondary"
+                              size="sm"
+                              onClick={kopirajLozinku}
+                              disabled={!lozinka}
+                            >
+                              <FaCopy className="me-1" aria-hidden="true" />
+                              {kopirano ? "Kopirano!" : "Kopiraj"}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline-secondary"
+                              size="sm"
+                              onClick={() => setPrikaziLozinku((v) => !v)}
+                            >
+                              {prikaziLozinku ? (
+                                <FaEyeSlash className="me-1" aria-hidden="true" />
+                              ) : (
+                                <FaEye className="me-1" aria-hidden="true" />
+                              )}
+                              {prikaziLozinku ? "Sakrij" : "Prikaži"}
+                            </Button>
+                          </div>
+                          {generirano && (
+                            <Form.Text className="text-success d-block mt-2">
+                              Lozinka je generirana. Možete ju kopirati, zalijepiti ili urediti.
+                            </Form.Text>
+                          )}
+                          <div className="d-flex flex-wrap gap-2 mt-2 small">
+                            {[
+                              ["duljina", "najmanje 8 znakova"],
+                              ["maloSlovo", "malo slovo"],
+                              ["velikoSlovo", "veliko slovo"],
+                              ["broj", "broj"],
+                              ["znak", "interpunkcijski znak"],
+                            ].map(([kljuc, naziv]) => {
+                              const ispunjeno = pravilaLozinke(lozinka)[kljuc]
+                              return (
+                                <span
+                                  key={kljuc}
+                                  className={ispunjeno ? "text-success" : "text-muted"}
+                                >
+                                  {ispunjeno ? "✓" : "○"} {naziv}
+                                </span>
+                              )
+                            })}
+                          </div>
+                          <Form.Text className="text-muted d-block mt-2">
+                            Lozinku možete upisati sami ili ju generirati. Generirana
+                            lozinka zadovoljava sva pravila registracije.
                           </Form.Text>
                       </Form.Group>
                     </Col>

@@ -19,7 +19,7 @@ return(
 
     <h2>1. Opće odredbe i definicije</h2>
     <ul>
-      <li><strong>Pružatelj usluge:</strong> [Naziv tvrtke/obrta], [Adresa], OIB: [OIB], e-mail: [E-mail adresa za podršku] (u daljnjem tekstu: „Platforma” ili „Mi”).</li>
+      <li><strong>Pružatelj usluge:</strong> [Aukcije, [Adresa], OIB: [OIB], e-mail: andreassklizovic@gmail.com (u daljnjem tekstu: „Platforma” ili „Mi”).</li>
       <li><strong>Korisnik:</strong> Svaka fizička ili pravna osoba koja pristupa Aplikaciji, registrira račun te sudjeluje na aukcijama kao Kupac (Ponuditelj) ili Prodavatelj.</li>
       <li><strong>Prodavatelj:</strong> Korisnik koji oglašava i stavlja predmet na prodaju putem aukcije.</li>
       <li><strong>Kupac / Ponuditelj:</strong> Korisnik koji predaje ponude za kupnju predmeta u aukciji.</li>
@@ -48,7 +48,7 @@ return(
     <ul>
       <li><strong>Obvezujuća ponuda:</strong> Svaka predana ponuda na aukciji je pravno obvezujuća. Ponuda se ne može povući ili otkazati nakon što je predana.</li>
       <li>Pobjednik aukcije je korisnik čija je ponuda u trenutku isteka aukcije najviša.</li>
-      <li>Pobjednik je dužan izvršiti plaćanje i preuzimanje predmeta u roku od [npr. 3 ili 5] radnih dana od završetka aukcije.</li>
+      <li>Pobjednik je dužan izvršiti plaćanje i preuzimanje predmeta u roku od 3 radnih dana od završetka aukcije.</li>
     </ul>
 
     <h2>4. Naknade i Plaćanje</h2>
@@ -96,7 +96,7 @@ return(
 
     <ul>
       <li><strong>E-mail:</strong>andreassklizovic@gmail.com</li>
-      <li><strong>Adresa:</strong> I.Gundulića 12, 31540 Donji Miholjac</li>
+
     </ul>
 </div>
 

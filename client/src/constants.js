@@ -14,6 +14,7 @@ export const RouteNames = {
 
 	//Predmeti
 
+	MOJE_AUKCIJE: "/moje-aukcije",
 	PREDMETI_PROMJENA: "/predmeti/promijeni/:id",
 	PREDMETI: "/predmeti",
 	PREDMETI_KATEGORIJA: "/predmeti/kategorija/:id",

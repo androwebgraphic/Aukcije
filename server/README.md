@@ -79,7 +79,8 @@ U produkciji koristi Cloudinary/S3 jer je disk hostinga često privremen.
 ### Ponude
 - `POST /api/predmeti/:id/ponude` (prijavljeni, `{ "iznos": 1200 }` u centima)
 - `GET /api/predmeti/:id/ponude`
-- `GET /api/moje-ponude` (prijavljeni)
+- `GET /api/moje-ponude`
+- `GET /api/moje-aukcije` (vlastite aukcije: naziv, datum objave, istek, status) (prijavljeni)
 
 Ponuda je atomska transakcija (`Serializable`, retry na `P2034`).
 Cron svaku minutu zatvara istekle aukcije i postavlja pobjednika.

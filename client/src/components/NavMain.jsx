@@ -144,6 +144,12 @@ function NavMain() {
                 </NavDropdown.Item>
               )}
 
+              {isLoggedIn && (
+                <NavDropdown.Item as={Link} to={RouteNames.MOJE_AUKCIJE} onClick={() => setExpanded(false)}>
+                  Moje aukcije
+                </NavDropdown.Item>
+              )}
+
               {kategorijeZaPrikaz.length > 0 && <NavDropdown.Divider />}
 
               {kategorijeZaPrikaz.map((k) => (

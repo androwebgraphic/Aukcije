@@ -125,6 +125,11 @@ const PredmetiServicesApi = {
       body: { iznos: iznosCent },
     }),
 
+  getMojeAukcije: async () => {
+    const odgovor = await http('/api/moje-aukcije');
+    return { ...odgovor, data: (odgovor.data ?? []).map(mapPredmet) };
+  },
+
   getOmiljene: async () => {
     const odgovor = await http('/api/omiljeni');
     return { ...odgovor, data: (odgovor.data ?? []).map(mapPredmet) };

@@ -16,6 +16,7 @@ import omiljeniRoutes from './routes/omiljeni.js';
 import statistikaRoutes from './routes/statistika.js';
 import obavijestiRoutes from './routes/obavijesti.js';
 import razgovoriRoutes from './routes/razgovori.js';
+import mojeAukcijeRoutes from './routes/mojeAukcije.js';
 import { errorHandler } from './middleware/error.js';
 import { uploadDir } from './middleware/upload.js';
 
@@ -75,6 +76,8 @@ if (env.CHAT_ENABLED) {
   app.use('/api', obavijestiRoutes);
   app.use('/api', razgovoriRoutes);
 }
+
+app.use('/api', mojeAukcijeRoutes);
 
 if (env.NODE_ENV === 'production') {
   const dist = path.resolve(__dirname, '../../client/dist');

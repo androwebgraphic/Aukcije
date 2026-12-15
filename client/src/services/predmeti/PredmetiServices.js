@@ -17,6 +17,7 @@ const PrazanServis = {
   dajPonudu: async () => ({ success: false, message: 'Ponude nisu implementirane' }),
   dodajSliku: async () => ({ success: false, message: 'Slike nisu implementirane' }),
   obrisiSliku: async () => ({ success: false }),
+  getMojeAukcije: async () => ({ data: [] }),
   getOmiljene: async () => ({ data: [] }),
   dodajOmiljeni: async () => ({ success: false }),
   ukloniOmiljeni: async () => ({ success: false })
@@ -77,6 +78,7 @@ export default {
   dajPonudu: pozovi('dajPonudu'),
   dodajSliku: pozovi('dodajSliku'),
   obrisiSliku: pozovi('obrisiSliku'),
+  getMojeAukcije: saUcitavanjem(pozovi('getMojeAukcije')),
   getOmiljene: saUcitavanjem(pozovi('getOmiljene')),
   dodajOmiljeni: pozovi('dodajOmiljeni'),
   ukloniOmiljeni: pozovi('ukloniOmiljeni')

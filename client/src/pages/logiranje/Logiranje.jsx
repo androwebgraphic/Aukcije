@@ -104,26 +104,7 @@ export default function Login() {
     <>
       <Row className="mb-3">
         <Heading as="h2">Logiranje</Heading>
-        <Col md={6}>
-          <Card
-            className="p-2 mb-2 bg-light border-dashed cursor-pointer text-center"
-            style={{ cursor: "pointer", borderStyle: "dashed" }}
-            onClick={() => popuniPodatke(demoAdmin?.email, DEMO_LOZINKA)}
-          >
-            <small className="text-muted">Klikni za Admina</small>
-            <div className="fw-bold">{demoAdmin?.email}</div>
-          </Card>
-        </Col>
-        <Col md={6}>
-          <Card
-            className="p-2 mb-2 bg-light border-dashed cursor-pointer text-center"
-            style={{ cursor: "pointer", borderStyle: "dashed" }}
-            onClick={() => popuniPodatke(demoKorisnik?.email, DEMO_LOZINKA)}
-          >
-            <small className="text-muted">Klikni za Korisnika</small>
-            <div className="fw-bold">{demoKorisnik?.email}</div>
-          </Card>
-        </Col>
+        
       </Row>
 
       {/* noValidate: validaciju radi isključivo Zod (hrvatske poruke).
@@ -145,7 +126,7 @@ export default function Login() {
                   <Form.Control
                     type="email"
                     name="email"
-                    placeholder="vas@email.hr"
+                    placeholder="vaš@email.hr"
                     isInvalid={!!errors.email}
                     onFocus={() => ocistiGresku("email")}
                     autoComplete="email"

@@ -52,7 +52,8 @@ produkciji uključeni (`CHAT_ENABLED=true`).
 - `POST /api/korisnici` (admin)
 - `PUT /api/korisnici/:id` (admin)
 - `PUT /api/korisnici/:id/lozinka` (admin)
-- `DELETE /api/korisnici/:id` (admin, deaktivacija)
+- `DELETE /api/korisnici/:id` (admin, brisanje ili deaktivacija)
+- `POST /api/korisnici/:id/blokiraj` (admin, blokada uz razlog; blokira aktivne aukcije i obavještava ponuđače)
 
 ### Oznake
 - `GET /api/oznake`

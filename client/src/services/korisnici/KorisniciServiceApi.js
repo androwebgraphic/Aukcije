@@ -69,6 +69,12 @@ const KorisniciServiceApi = {
 
   obrisi: (id) => http(`/api/korisnici/${id}`, { method: 'DELETE' }),
 
+  blokiraj: (id, razlog) =>
+    http(`/api/korisnici/${id}/blokiraj`, {
+      method: 'POST',
+      body: { razlog },
+    }),
+
   prijava: async (email, lozinka) => {
     const odgovor = await http('/api/auth/prijava', {
       method: 'POST',

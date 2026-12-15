@@ -6,12 +6,13 @@ import {
     Col,
     Form,
     InputGroup,
+    Modal,
     Pagination,
     Row,
     Table,
 } from "react-bootstrap"
 import { Link, useNavigate } from "react-router-dom"
-import { FaEdit, FaFilePdf, FaKey, FaPlus, FaSearch, FaTrash } from "react-icons/fa"
+import { FaBan, FaEdit, FaFilePdf, FaKey, FaPlus, FaSearch, FaTrash } from "react-icons/fa"
 import KorisniciService from "../../services/korisnici/KorisniciService"
 import { APP_NAME, RouteNames } from "../../constants"
 import useLoading from "../../hooks/useLoading"
@@ -31,7 +32,7 @@ function BedzUloge({ uloga }) {
     )
 }
 
-function Akcije({ korisnik, onUredi, onLozinka, onObrisi, punaSirina = false, mozeBrisati = true }) {
+function Akcije({ korisnik, onUredi, onLozinka, onObrisi, onBlokiraj, punaSirina = false, mozeBrisati = true, mozeBlokirati = true }) {
     const razredGumba = punaSirina ? "flex-fill" : ""
     return (
         <div className={punaSirina ? "d-flex gap-2" : "d-flex gap-2 justify-content-center"}>
@@ -55,6 +56,18 @@ function Akcije({ korisnik, onUredi, onLozinka, onObrisi, punaSirina = false, mo
             >
                 <FaKey aria-hidden="true" />
             </Button>
+            {mozeBlokirati && (
+                <Button
+                    variant="outline-danger"
+                    size="sm"
+                    className={razredGumba}
+                    onClick={() => onBlokiraj(korisnik)}
+                    title="Blokiraj korisnika"
+                    aria-label={`Blokiraj korisnika: ${korisnik.email}`}
+                >
+                    <FaBan aria-hidden="true" />
+                </Button>
+            )}
             {mozeBrisati && (
                 <Button
                     variant="outline-danger"
@@ -84,6 +97,9 @@ export default function KorisniciLista() {
     const [upit, setUpit] = useState("")
     const [prikaziNeaktivne, setPrikaziNeaktivne] = useState(false)
     const [pdfSeGenerira, setPdfSeGenerira] = useState(false)
+    const [blokadaKorisnik, setBlokadaKorisnik] = useState(null)
+    const [razlogBlokade, setRazlogBlokade] = useState("")
+    const [blokiranje, setBlokiranje] = useState(false)
 
     const [stranica, setStranica] = useState(1)
     const [velicinaStranice, setVelicinaStranice] = useState(10)
@@ -137,6 +153,40 @@ export default function KorisniciLista() {
                 hideLoading()
             }
         })
+    }
+
+    function otvoriBlokadu(korisnik) {
+        setBlokadaKorisnik(korisnik)
+        setRazlogBlokade("")
+    }
+
+    async function potvrdiBlokadu(e) {
+        e.preventDefault()
+        if (!blokadaKorisnik || blokiranje) return
+        const razlog = razlogBlokade.trim()
+        if (razlog.length < 3) {
+            alert("Razlog blokade mora imati barem 3 znaka.")
+            return
+        }
+
+        setBlokiranje(true)
+        try {
+            const rezultat = await KorisniciService.blokiraj(blokadaKorisnik.id, razlog)
+            if (!rezultat.success) {
+                alert(rezultat.message || "Korisnik nije blokiran.")
+                return
+            }
+            const d = rezultat.data ?? {}
+            alert(`Korisnik je blokiran. Blokirano aukcija: ${d.blokiraneAukcije ?? 0}, uklonjeno ponuda: ${d.uklonjenePonude ?? 0}, poslano obavijesti: ${d.obavijesti ?? 0}.`)
+            setBlokadaKorisnik(null)
+            setRazlogBlokade("")
+            await ucitajKorisnike()
+        } catch (error) {
+            console.error("Greška pri blokiranju korisnika:", error)
+            alert("Blokiranje nije uspjelo.")
+        } finally {
+            setBlokiranje(false)
+        }
     }
 
     async function preuzmiPdf(korisniciZaPdf, naslov) {
@@ -200,6 +250,7 @@ export default function KorisniciLista() {
         onUredi: (k) => navigate(putanja(RouteNames.KORISNIK_PROMJENA, k.id)),
         onLozinka: (k) => navigate(putanja(RouteNames.KORISNIK_PROMJENA_LOZINKE, k.id)),
         onObrisi: brisanje,
+        onBlokiraj: otvoriBlokadu,
     }
 
     const items = []
@@ -344,11 +395,15 @@ export default function KorisniciLista() {
                          
                                     <td className="text-break">
                                         {korisnik.email}
-                                        {korisnik.aktivan === false && (
+                                        {korisnik.blokiran ? (
+                                            <Badge bg="danger" className="ms-2">
+                                                blokiran
+                                            </Badge>
+                                        ) : korisnik.aktivan === false ? (
                                             <Badge bg="secondary" className="ms-2">
                                                 deaktiviran
                                             </Badge>
-                                        )}
+                                        ) : null}
                                         <Button
                                             type="button"
                                             variant="link"
@@ -365,7 +420,7 @@ export default function KorisniciLista() {
                                         <BedzUloge uloga={korisnik.uloga} />
                                     </td>
                                     <td>
-                                        <Akcije korisnik={korisnik} {...akcije} mozeBrisati={korisnik.id !== authUser?.id} />
+                                        <Akcije korisnik={korisnik} {...akcije} mozeBrisati={korisnik.id !== authUser?.id} mozeBlokirati={korisnik.aktivan !== false && !korisnik.blokiran && korisnik.id !== authUser?.id} />
                                     </td>
                                 </tr>
                             ))}
@@ -382,11 +437,15 @@ export default function KorisniciLista() {
                             <Card.Body>
                                 <div className="fw-bold text-break">
                                     {korisnik.email}
-                                    {korisnik.aktivan === false && (
+                                    {korisnik.blokiran ? (
+                                        <Badge bg="danger" className="ms-2">
+                                            blokiran
+                                        </Badge>
+                                    ) : korisnik.aktivan === false ? (
                                         <Badge bg="secondary" className="ms-2">
                                             deaktiviran
                                         </Badge>
-                                    )}
+                                    ) : null}
                                     <Button
                                         type="button"
                                         variant="link"
@@ -403,7 +462,7 @@ export default function KorisniciLista() {
                                     <BedzUloge uloga={korisnik.uloga} />
                                 </div>
                                 <div style={{ maxWidth: "22rem" }}>
-                                    <Akcije korisnik={korisnik} {...akcije} punaSirina mozeBrisati={korisnik.id !== authUser?.id} />
+                                    <Akcije korisnik={korisnik} {...akcije} punaSirina mozeBrisati={korisnik.id !== authUser?.id} mozeBlokirati={korisnik.aktivan !== false && !korisnik.blokiran && korisnik.id !== authUser?.id} />
                                 </div>
                             </Card.Body>
                         </Card>
@@ -486,6 +545,51 @@ export default function KorisniciLista() {
                     </div>
                 </div>
             )}
+
+        <Modal show={!!blokadaKorisnik} onHide={() => setBlokadaKorisnik(null)}>
+            <Form onSubmit={potvrdiBlokadu}>
+                <Modal.Header closeButton>
+                    <Modal.Title>Blokiraj korisnika</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <p className="mb-2">
+                        Korisnik: <strong>{blokadaKorisnik?.email}</strong>
+                    </p>
+                    <Form.Group controlId="razlog-blokade">
+                        <Form.Label>Razlog blokade</Form.Label>
+                        <Form.Control
+                            as="textarea"
+                            rows={3}
+                            maxLength={500}
+                            value={razlogBlokade}
+                            onChange={(e) => setRazlogBlokade(e.target.value)}
+                            placeholder="npr. nepoštivanje uvjeta korištenja"
+                            required
+                        />
+                    </Form.Group>
+                    <small className="text-muted">
+                        Aktivne aukcije ovog korisnika bit će blokirane, a svi
+                        ponuđači će dobiti obavijest s razlogom.
+                    </small>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button
+                        variant="secondary"
+                        type="button"
+                        onClick={() => setBlokadaKorisnik(null)}
+                    >
+                        Odustani
+                    </Button>
+                    <Button
+                        variant="danger"
+                        type="submit"
+                        disabled={blokiranje}
+                    >
+                        {blokiranje ? "Blokiram…" : "Blokiraj"}
+                    </Button>
+                </Modal.Footer>
+            </Form>
+        </Modal>
         </>
     )
 }

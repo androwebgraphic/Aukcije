@@ -135,6 +135,9 @@ export default function PredmetKartica({
 }) {
   if (!predmet) return null;
 
+  const jeBlokiran = predmet.status === "BLOKIRAN";
+  const jeOtkazan = predmet.status === "OTKAZAN";
+  const nijeAktivan = jeZavrseno || jeBlokiran || jeOtkazan;
   const listaOznaka = Array.isArray(oznake) ? oznake : [];
   const brojVidljivihOznaka = predmet.stanje ? 2 : 3;
   const listaSlika = Array.isArray(predmet.slike)
@@ -292,13 +295,28 @@ export default function PredmetKartica({
         <div>
           <div className="small text-muted d-flex flex-wrap justify-content-between align-items-center gap-1">
             <span className="text-nowrap" title={formatirajDatum(predmet.zavrsava)}>
-              {jeZavrseno ? "Završila" : "Završava"}:{" "}
-              {formatirajDatum(predmet.zavrsava)}
+              {jeBlokiran
+                ? "Blokirana"
+                : jeOtkazan
+                  ? "Otkazana"
+                  : jeZavrseno
+                    ? "Završila"
+                    : "Završava"}
+              : {formatirajDatum(predmet.zavrsava)}
             </span>
-            <span
-              className={`ms-auto fw-semibold text-nowrap ${jeZavrseno ? "text-danger" : "text-dark"}`}>
-              <Odbrojavanje zavrsava={predmet.zavrsava} />
-            </span>
+            {nijeAktivan ? (
+              <span className="ms-auto fw-semibold text-nowrap text-danger">
+                {jeBlokiran
+                  ? "Aukcija je blokirana"
+                  : jeOtkazan
+                    ? "Aukcija je otkazana"
+                    : "Aukcija je završila"}
+              </span>
+            ) : (
+              <span className="ms-auto fw-semibold text-nowrap text-dark">
+                <Odbrojavanje zavrsava={predmet.zavrsava} />
+              </span>
+            )}
           </div>
         </div>
 
@@ -307,9 +325,15 @@ export default function PredmetKartica({
             variant="primary"
             size="sm"
             className="flex-grow-1"
-            disabled={jeZavrseno}
+            disabled={nijeAktivan}
             onClick={onBid}>
-            Tvoja ponuda
+            {jeBlokiran
+              ? "Aukcija je blokirana"
+              : jeOtkazan
+                ? "Aukcija je otkazana"
+                : jeZavrseno
+                  ? "Aukcija je završila"
+                  : "Tvoja ponuda"}
           </Button>
           {mozeUredivati && (
             <>

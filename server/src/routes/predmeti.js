@@ -8,7 +8,7 @@ import { uploadDir } from '../middleware/upload.js';
 
 const router = Router();
 
-const statusSchema = z.enum(['AKTIVAN', 'ZAVRSEN', 'OTKAZAN']);
+const statusSchema = z.enum(['AKTIVAN', 'ZAVRSEN', 'OTKAZAN', 'BLOKIRAN']);
 
 const listaSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),

@@ -17,22 +17,28 @@ enum StatusPredmeta {
   AKTIVAN
   ZAVRSEN
   OTKAZAN
+  BLOKIRAN
 }
 
 enum TipObavijesti {
   AUKCIJA_ZAVRSENA_PRODAVAC
   AUKCIJA_POBJEDA
   AUKCIJA_IZGUBLJENA
+  AUKCIJA_BLOKIRANA
+  PONUDA_BLOKIRANA
 }
 
 model Korisnik {
-  id          String   @id @default(cuid())
-  email       String   @unique
-  lozinkaHash String
-  ime         String
-  uloga       Uloga    @default(KORISNIK)
-  aktivan     Boolean  @default(true)
-  createdAt   DateTime @default(now())
+  id            String    @id @default(cuid())
+  email         String    @unique
+  lozinkaHash   String
+  ime           String
+  uloga         Uloga     @default(KORISNIK)
+  aktivan       Boolean   @default(true)
+  blokiran      Boolean   @default(false)
+  razlogBlokade String?
+  blokiranAt    DateTime?
+  createdAt     DateTime  @default(now())
 
   predmeti             Predmet[]   @relation("Vlasnik")
   dobiveni             Predmet[]   @relation("Pobjednik")
@@ -141,6 +147,7 @@ model Obavijest {
   tip         TipObavijesti
   predmetId   String?
   razgovorId  String?
+  razlog      String?
   procitanoAt DateTime?
   createdAt   DateTime      @default(now())
 

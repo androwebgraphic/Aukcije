@@ -15,6 +15,7 @@ router.get('/obavijesti', requireAuth, async (req, res) => {
       tip: true,
       predmetId: true,
       razgovorId: true,
+      razlog: true,
       procitanoAt: true,
       createdAt: true,
       predmet: {

@@ -9,6 +9,8 @@ const OPISI = {
   AUKCIJA_ZAVRSENA_PRODAVAC: "Aukcija je završena",
   AUKCIJA_POBJEDA: "Čestitamo, osvojili ste aukciju",
   AUKCIJA_IZGUBLJENA: "Aukcija je završena — niste pobijedili",
+  AUKCIJA_BLOKIRANA: "Aukcija je blokirana",
+  PONUDA_BLOKIRANA: "Ponuda je uklonjena",
 };
 
 function formatirajCijenu(centi) {
@@ -103,6 +105,11 @@ export default function Obavijesti() {
                       {jeZavrsena && predmet.trenutnaCijena != null && (
                         <> · {formatirajCijenu(predmet.trenutnaCijena)}</>
                       )}
+                    </div>
+                  )}
+                  {obavijest.razlog && (
+                    <div className="small text-danger">
+                      Razlog: {obavijest.razlog}
                     </div>
                   )}
                   <div className="small text-muted">

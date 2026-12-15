@@ -33,6 +33,17 @@ Health: `GET /api/health`
 - `POST /api/razgovori/:id/poruke`
 - `PATCH /api/razgovori/:id/procitano`
 
+### Slike
+
+Upload slike generira WebP varijante:
+
+- `url` — original
+- `urlMala` — 320 px (mobitel)
+- `urlSrednja` — 640 px (tablet)
+- `urlVelika` — 960 px (desktop)
+
+Frontend koristi `srcset` i `sizes`, a CSS mijenja visinu prikaza po breakpointima.
+
 Razgovor se otvara samo nakon završetka aukcije, isključivo između
 prodavača i pobjednika. Javni API ne vraća imena ni emailove korisnika.
 

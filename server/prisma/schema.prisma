@@ -109,11 +109,14 @@ model OznakaPredmeta {
 }
 
 model SlikaPredmeta {
-  id        String  @id @default(cuid())
-  url       String
-  pozicija  Int     @default(0)
-  predmetId String
-  predmet   Predmet @relation(fields: [predmetId], references: [id], onDelete: Cascade)
+  id          String  @id @default(cuid())
+  url         String
+  urlMala     String?
+  urlSrednja  String?
+  urlVelika   String?
+  pozicija    Int     @default(0)
+  predmetId   String
+  predmet     Predmet @relation(fields: [predmetId], references: [id], onDelete: Cascade)
 
   @@index([predmetId])
 }

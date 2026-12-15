@@ -1,10 +1,8 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../prisma.js';
 import { requireAuth } from '../middleware/auth.js';
-import { uploadDir } from '../middleware/upload.js';
+import { obrisiSveVarijante } from '../services/slike.js';
 
 const router = Router();
 
@@ -329,7 +327,14 @@ router.delete('/:id', requireAuth, async (req, res) => {
     where: { id: req.params.id },
     include: {
       _count: { select: { ponude: true } },
-      slike: { select: { url: true } },
+      slike: {
+        select: {
+          url: true,
+          urlMala: true,
+          urlSrednja: true,
+          urlVelika: true,
+        },
+      },
     },
   });
 
@@ -371,13 +376,7 @@ router.delete('/:id', requireAuth, async (req, res) => {
     where: { id: req.params.id },
   });
 
-  await Promise.all(
-    predmet.slike.map((slika) =>
-      fs
-        .unlink(path.join(uploadDir, path.basename(slika.url)))
-        .catch(() => {})
-    )
-  );
+  await Promise.all(predmet.slike.map(obrisiSveVarijante));
 
   res.json({ success: true, message: 'Predmet je obrisan' });
 });

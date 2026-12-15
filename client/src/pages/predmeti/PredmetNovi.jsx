@@ -193,13 +193,13 @@ const { showLoading, hideLoading, postaviNaslov} = useLoading()
     if (cropperRef.current && cropperRef.current.cropper) {
       const cropper = cropperRef.current.cropper;
       const canvas = cropper.getCroppedCanvas({
-        width: 400,
-        height: 400,
+        width: 1200,
+        height: 1200,
         imageSmoothingEnable: true,
         imageSmoothingQuality: 'high'
       });
       if (canvas) {
-        const dataUrl = canvas.toDataURL('image/png');
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
         setIsjecenaSlikaUrl(dataUrl);
         setSlikaZaCrop(null);
       }

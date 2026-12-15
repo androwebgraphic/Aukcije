@@ -1,18 +1,14 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import { Router } from 'express';
 import { prisma } from '../prisma.js';
 import { requireAuth } from '../middleware/auth.js';
-import { upload, uploadDir } from '../middleware/upload.js';
+import { upload } from '../middleware/upload.js';
+import {
+  generirajVarijante,
+  obrisiSlikuDatoteku,
+  obrisiSveVarijante,
+} from '../services/slike.js';
 
 const router = Router();
-
-async function obrisiDatoteku(url) {
-  if (!url) return;
-
-  const ime = path.basename(url);
-  await fs.unlink(path.join(uploadDir, ime)).catch(() => {});
-}
 
 // POST /api/predmeti/:id/slike — multipart/form-data, polje "slika"
 router.post('/predmeti/:id/slike', requireAuth, upload.single('slika'), async (req, res) => {
@@ -22,12 +18,12 @@ router.post('/predmeti/:id/slike', requireAuth, upload.single('slika'), async (r
   });
 
   if (!predmet) {
-    if (req.file) await obrisiDatoteku(`/uploads/${req.file.filename}`);
+    if (req.file) await obrisiSlikuDatoteku(`/uploads/${req.file.filename}`);
     return res.status(404).json({ success: false, message: 'Predmet ne postoji' });
   }
 
   if (predmet.vlasnikId !== req.korisnik.id && req.korisnik.uloga !== 'ADMIN') {
-    if (req.file) await obrisiDatoteku(`/uploads/${req.file.filename}`);
+    if (req.file) await obrisiSlikuDatoteku(`/uploads/${req.file.filename}`);
     return res.status(403).json({ success: false, message: 'Možeš dodavati slike samo svom predmetu' });
   }
 
@@ -36,8 +32,16 @@ router.post('/predmeti/:id/slike', requireAuth, upload.single('slika'), async (r
   }
 
   const url = `/uploads/${req.file.filename}`;
+  let varijante = {};
+
+  try {
+    varijante = await generirajVarijante(req.file);
+  } catch (error) {
+    console.error('Generiranje varijanti slike nije uspjelo:', error);
+  }
+
   const slika = await prisma.slikaPredmeta.create({
-    data: { url, predmetId: req.params.id },
+    data: { url, predmetId: req.params.id, ...varijante },
   });
 
   res.status(201).json({ success: true, data: slika });
@@ -59,7 +63,7 @@ router.delete('/slike/:id', requireAuth, async (req, res) => {
   }
 
   await prisma.slikaPredmeta.delete({ where: { id: req.params.id } });
-  await obrisiDatoteku(slika.url);
+  await obrisiSveVarijante(slika);
 
   res.json({ success: true, message: 'Slika je obrisana' });
 });

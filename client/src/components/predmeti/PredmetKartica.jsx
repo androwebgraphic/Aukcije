@@ -16,6 +16,20 @@ function formatirajDatum(datumVrijednost) {
   });
 }
 
+export function srcSetSlike(slikaItem) {
+  if (!slikaItem || typeof slikaItem !== 'object') return undefined;
+
+  const dijelovi = [
+    [slikaItem.urlMala, '320w'],
+    [slikaItem.urlSrednja, '640w'],
+    [slikaItem.urlVelika, '960w'],
+  ]
+    .filter(([url]) => Boolean(url))
+    .map(([url, opis]) => `${url} ${opis}`);
+
+  return dijelovi.length > 0 ? dijelovi.join(', ') : undefined;
+}
+
 export function dohvatiIzvorSlike(slikaItem) {
   if (!slikaItem) return "";
   const slika =
@@ -140,15 +154,20 @@ export default function PredmetKartica({
   const nijeAktivan = jeZavrseno || jeBlokiran || jeOtkazan;
   const listaOznaka = Array.isArray(oznake) ? oznake : [];
   const brojVidljivihOznaka = predmet.stanje ? 2 : 3;
-  const listaSlika = Array.isArray(predmet.slike)
-    ? predmet.slike
-    : predmet.slikaUrls
-      ? Array.isArray(predmet.slikaUrls)
-        ? predmet.slikaUrls
-        : [predmet.slikaUrls]
-      : predmet.slika
-        ? [predmet.slika]
-        : [];
+  const listaSlika =
+    Array.isArray(predmet.slikeDetalji) && predmet.slikeDetalji.length > 0
+      ? predmet.slikeDetalji
+      : Array.isArray(predmet.slike)
+        ? predmet.slike
+        : predmet.slikaUrls
+          ? Array.isArray(predmet.slikaUrls)
+            ? predmet.slikaUrls
+            : [predmet.slikaUrls]
+          : predmet.slika
+            ? [predmet.slika]
+            : [];
+  const velicineSlike =
+    "(max-width: 575.98px) 100vw, (max-width: 991.98px) 50vw, (max-width: 1199.98px) 33vw, 25vw";
 
   const imaPonuda = Array.isArray(predmet.ponude) && predmet.ponude.length > 0;
   const zadnjaPonuda = imaPonuda
@@ -198,29 +217,32 @@ export default function PredmetKartica({
           {listaSlika.map((slikaItem, idx) => (
             <Carousel.Item key={idx}>
               <img
-                className="d-block w-100"
+                className="d-block w-100 predmet-slika"
                 src={dohvatiIzvorSlike(slikaItem)}
+                srcSet={srcSetSlike(slikaItem)}
+                sizes={velicineSlike}
                 alt={`${predmet.naziv} – slika ${idx + 1}`}
                 loading={idx === 0 ? "eager" : "lazy"}
                 decoding="async"
-                style={{ height: "140px", objectFit: "cover" }}
               />
             </Carousel.Item>
           ))}
         </Carousel>
       ) : listaSlika.length === 1 ? (
-        <div style={{ width: "100%", height: "140px", backgroundColor: "#f8f9fa" }}>
+        <div className="predmet-slika-wrap">
           <Card.Img
             variant="top"
+            className="predmet-slika"
             src={dohvatiIzvorSlike(listaSlika[0])}
+            srcSet={srcSetSlike(listaSlika[0])}
+            sizes={velicineSlike}
             alt={predmet.naziv}
-            style={{ width: "100%", height: "140px", objectFit: "cover" }}
+            loading="eager"
+            decoding="async"
           />
         </div>
       ) : (
-        <div
-          className="text-muted d-flex align-items-center justify-content-center bg-light"
-          style={{ height: "140px" }}>
+        <div className="predmet-slika-wrap text-muted d-flex align-items-center justify-content-center bg-light">
           <small>Nema slike</small>
         </div>
       )}
